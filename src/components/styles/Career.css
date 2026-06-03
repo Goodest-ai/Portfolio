@@ -17,7 +17,7 @@
   line-height: 70px;
   font-weight: 400;
   text-align: center;
-  background: linear-gradient(0deg, #0d9488, #ffffff);
+  background: linear-gradient(0deg, #65a30d, #ffffff);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -68,14 +68,14 @@
 .career-info h4 {
   font-size: 33px;
   line-height: 30px;
-  letter-spacing: 0.8px;
+  letter-spacing: 0;
   font-weight: 500;
   margin: 0;
 }
 
 .career-info h5 {
   font-weight: 400;
-  letter-spacing: 0.7px;
+  letter-spacing: 0;
   font-size: 20px;
   text-transform: capitalize;
   margin: 10px 0px;
@@ -90,7 +90,7 @@
   width: 3px;
   height: 100%;
   background-image: linear-gradient(to top,
-      #14b8a6 20%,
+      #65a30d 20%,
       var(--accentColor) 50%,
       transparent 95%);
   max-height: 0%;
@@ -101,10 +101,10 @@
   bottom: 0;
   left: 50%;
   transform: translate(-50%, 50%);
-  background-color: #14b8a6;
+  background-color: #65a30d;
   width: 10px;
   height: 10px;
-  border-radius: 50px;
+  border-radius: 8px;
   box-shadow: 0px 0px 5px 2px #67e8f9, 0px 0px 15px 8px #5eead4,
     0px 0px 110px 20px #a5f3fc;
   animation: timeline 0.8s linear infinite forwards;

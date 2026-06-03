@@ -7,7 +7,7 @@ export function initialFX() {
   smoother.paused(false);
   document.getElementsByTagName("main")[0].classList.add("main-active");
   gsap.to("body", {
-    backgroundColor: "#0a0e17",
+    backgroundColor: "#08110d",
     duration: 0.5,
     delay: 1,
   });
@@ -78,6 +78,28 @@ export function initialFX() {
 
   LoopText(landingText2, landingText3);
   LoopText(landingText4, landingText5);
+
+  window.setTimeout(() => {
+    const main = document.getElementsByTagName("main")[0];
+    if (main) {
+      main.style.opacity = "1";
+    }
+    gsap.set(
+      [
+        ".landing-intro h2 div",
+        ".landing-intro h1 div",
+        ".landing-info h3 div",
+        ".landing-h2-1 div",
+        ".landing-h2-info div",
+        ".landing-info-h2",
+      ],
+      {
+        opacity: 1,
+        y: 0,
+        filter: "blur(0px)",
+      }
+    );
+  }, 1800);
 }
 
 function LoopText(Text1: SplitText, Text2: SplitText) {

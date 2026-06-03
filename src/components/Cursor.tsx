@@ -7,8 +7,8 @@ const Cursor = () => {
   useEffect(() => {
     let hover = false;
     const cursor = cursorRef.current!;
-    const mousePos = { x: 0, y: 0 };
-    const cursorPos = { x: 0, y: 0 };
+    const mousePos = { x: -100, y: -100 };
+    const cursorPos = { x: -100, y: -100 };
     document.addEventListener("mousemove", (e) => {
       mousePos.x = e.clientX;
       mousePos.y = e.clientY;

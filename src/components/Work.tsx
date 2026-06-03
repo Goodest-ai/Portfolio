@@ -3,34 +3,49 @@ import "./styles/Work.css";
 import WorkImage from "./WorkImage";
 import { MdArrowBack, MdArrowForward } from "react-icons/md";
 
-const projects = [
+type Project = {
+  title: string;
+  category: string;
+  tools: string;
+  image: string;
+  link?: string;
+};
+
+const projects: Project[] = [
   {
-    title: "CallHQ",
-    category: "Voice AI Calling Platform",
-    tools: "Voice AI, Calling Automation, CRM Integrations",
-    image: "/images/callhq.png",
-    link: "https://callhq.ai",
+    title: "Algorithmic Trading System",
+    category: "Signal engineering through IIT Bombay Seasons of Code",
+    tools: "Python, C++, RSI, EMA, MACD, ATR, backtesting structure",
+    image:
+      "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1200&q=80",
   },
   {
-    title: "Whatsapp Automation",
-    category: "WABA Application",
-    tools: "WhatsApp Business API, Workflow Automation, Notifications",
-    image: "/images/whatsapp.png",
-    link: "https://whatsapp.callhq.ai",
+    title: "Intraday Trading Bot",
+    category: "Volatility regime-adaptive mean reversion",
+    tools: "Multi-signal mean reversion, intraday volatility filters, strategy proposal",
+    image:
+      "https://images.unsplash.com/photo-1642790106117-e829e14a795f?auto=format&fit=crop&w=1200&q=80",
   },
   {
-    title: "Broki",
-    category: "Real Estate Platform for FnB Industry",
-    tools: "Property Discovery, Lead Management, Marketplace Workflows",
-    image: "/images/broki.png",
-    link: "https://broki.in",
+    title: "Agentic Assignment Automation",
+    category: "IIT Madras portal workflow agent",
+    tools: "Gemini 1.5 Flash, Playwright, browser automation, solve-and-submit loop",
+    image:
+      "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=1200&q=80",
   },
   {
-    title: "Orrdr.com",
-    category: "Ecommerce Platform and Mobile App",
-    tools: "Ecommerce, Mobile Experience, Order Management",
-    image: "/images/orrdr.png",
-    link: "https://orrdr.com",
+    title: "PokerNow RNG Security Analysis",
+    category: "Randomness testing and source investigation",
+    tools: "WebSocket collection, Python statistical tests, JavaScript source scanning",
+    image:
+      "https://images.unsplash.com/photo-1511193311914-0346f16efe90?auto=format&fit=crop&w=1200&q=80",
+  },
+  {
+    title: "Rule-Based Chess Engine",
+    category: "Game-tree search and combinatorics",
+    tools: "Move generation, board evaluation, search heuristics, FIDE-rated chess intuition",
+    image:
+      "https://images.unsplash.com/photo-1529699211952-734e80c4d42b?auto=format&fit=crop&w=1200&q=80",
   },
 ];
 
@@ -64,7 +79,7 @@ const Work = () => {
     <div className="work-section" id="work">
       <div className="work-container section-container">
         <h2>
-          My <span>Work</span>
+          Selected <span>Projects</span>
         </h2>
 
         <div className="carousel-wrapper">

@@ -3,7 +3,7 @@
   width: 100vw;
   height: var(--vh);
   /* background-image: linear-gradient(#cbb1ff, #d8c4ff); */
-  background-color: #e0f2f1;
+  background-color: #e6f5df;
   z-index: 999999999;
   display: flex;
   place-items: center;
@@ -12,7 +12,7 @@
 
 .loading-button {
   padding: 20px 50px;
-  border-radius: 100px;
+  border-radius: 8px;
   background-color: #000;
   overflow: hidden;
   font-size: 18px;
@@ -26,7 +26,7 @@
   background-color: #ffffff;
   top: var(--mouse-y);
   left: var(--mouse-x);
-  border-radius: 50%;
+  border-radius: 8px;
   width: 60px;
   height: 60px;
   opacity: 1;
@@ -51,7 +51,7 @@
   position: relative;
   min-width: 0px;
   min-height: 0px;
-  border-radius: 100px;
+  border-radius: 8px;
   background-color: #000;
   overflow: hidden;
   transition: 0.8s ease-in-out;
@@ -67,7 +67,7 @@
   transition-timing-function: cubic-bezier(0.33, 0.11, 1, 0.72);
   transform: scale(1);
   min-width: calc(100vw + 5000px);
-  border-radius: 5000px;
+  border-radius: 8px;
   min-height: calc(100vh + 500px);
   box-shadow: none;
 }
@@ -77,13 +77,13 @@
 }
 
 .loading-hover {
-  background-color: #2dd4bf;
+  background-color: #5eead4;
   width: 250px;
   height: 120px;
   position: absolute;
   top: var(--mouse-y);
   left: var(--mouse-x);
-  border-radius: 50%;
+  border-radius: 8px;
   transform: translate(-50%, -50%);
   filter: blur(30px);
   opacity: 1;
@@ -116,7 +116,7 @@
 
 .loading-content2 {
   position: relative;
-  letter-spacing: 2px;
+  letter-spacing: 0;
   text-transform: uppercase;
   width: var(--Lsize);
   overflow: hidden;
@@ -216,7 +216,7 @@
 .loader-title {
   font-weight: 700;
   font-size: 14px;
-  letter-spacing: 0.2px;
+  letter-spacing: 0;
 }
 
 @keyframes blink {
@@ -303,8 +303,8 @@
   top: 0%;
   width: 15px;
   height: 15px;
-  border-radius: 50%;
-  background-color: #2dd4bf;
+  border-radius: 8px;
+  background-color: #5eead4;
   animation: ball25 7s infinite;
   transform: translateY(10px);
   animation-timing-function: cubic-bezier(0.3, 1.18, 0.63, 1.28);
@@ -334,7 +334,7 @@
   background-color: var(--backgroundColor);
   position: absolute;
   top: 50%;
-  border-radius: 50px;
+  border-radius: 8px;
   left: 0px;
   transform: translate(-50%, -50%);
 }

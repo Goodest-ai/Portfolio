@@ -19,8 +19,8 @@
   z-index: 9;
 }
 .what-box h2 {
-  font-size: calc(4vw + 25px);
-  line-height: calc(4vw + 20px);
+  font-size: 88px;
+  line-height: 84px;
   font-weight: 600;
   margin-right: 10%;
   margin-bottom: 100px;
@@ -64,18 +64,18 @@
 }
 .what-content h3 {
   font-size: 35px;
-  letter-spacing: 1px;
+  letter-spacing: 0;
   margin: 0;
 }
 .what-content p {
   font-size: 14px;
   line-height: 18px;
   font-weight: 200;
-  letter-spacing: 0.7px;
+  letter-spacing: 0;
 }
 .what-content h4 {
   font-weight: 300;
-  letter-spacing: 1px;
+  letter-spacing: 0;
   margin: 0px;
   font-size: 14px;
   opacity: 0.3;
@@ -212,7 +212,7 @@
   font-weight: 300;
   opacity: 0.5;
   font-size: 12px;
-  letter-spacing: 1px;
+  letter-spacing: 0;
   font-family: "Geist", sans-serif;
   margin-bottom: 5px;
 }
@@ -237,16 +237,20 @@
   padding: 2px 7px;
   background-color: rgba(255, 255, 255, 0.15);
   border: 1px solid #ffffff50;
-  border-radius: 30px;
+  border-radius: 8px;
 }
 @media only screen and (max-width: 1600px) {
   .what-box h2 {
     margin-right: 18%;
+    font-size: 72px;
+    line-height: 70px;
   }
 }
 @media only screen and (max-width: 1400px) {
   .what-box h2 {
     margin-right: 20%;
+    font-size: 62px;
+    line-height: 60px;
   }
   .what-box-in {
     height: 400px;

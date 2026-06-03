@@ -19,7 +19,8 @@
   -webkit-user-select: none;
   -moz-user-select: none;
   --accentColor: #5eead4;
-  --backgroundColor: #0a0e17;
+  --secondaryAccent: #d9f99d;
+  --backgroundColor: #08110d;
   --vh: 100vh;
   --vh: 100svh;
 }
@@ -66,7 +67,7 @@ main {
 body {
   margin: 0;
   height: auto;
-  background-color: #050810;
+  background-color: #08110d;
   flex-grow: 1;
   --cWidth: calc(100% - 30px);
   --cMaxWidth: 1920px;
@@ -122,6 +123,28 @@ body {
   left: 0;
   font-weight: 400;
   text-transform: uppercase;
+}
+
+.techstack-fallback {
+  width: min(820px, calc(100% - 40px));
+  min-height: 360px;
+  margin: auto;
+  padding-top: 260px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  align-content: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.techstack-fallback span {
+  border: 1px solid rgba(94, 234, 212, 0.34);
+  border-radius: 8px;
+  padding: 10px 14px;
+  background: rgba(94, 234, 212, 0.08);
+  color: #f1f5ef;
+  font-weight: 500;
 }
 
 @media screen and (min-width: 768px) {

@@ -18,7 +18,7 @@
 .about-me h3 {
   font-size: 25px;
   text-transform: uppercase;
-  letter-spacing: 7px;
+  letter-spacing: 0;
   font-weight: 400;
   color: var(--accentColor);
 }
@@ -27,7 +27,24 @@
   font-size: 33px;
   font-weight: 600;
   line-height: 36px;
-  letter-spacing: 1px;
+  letter-spacing: 0;
+}
+
+.about-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 28px;
+}
+
+.about-highlights span {
+  border: 1px solid rgba(217, 249, 157, 0.38);
+  border-radius: 8px;
+  color: #f1f5ef;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 10px;
+  background: rgba(217, 249, 157, 0.07);
 }
 
 @media only screen and (min-width: 600px) {
@@ -49,9 +66,10 @@
   .about-section {
     width: var(--cWidth);
     justify-content: right;
+    align-items: flex-start;
     max-width: 1920px;
-    height: var(--vh);
-    padding: 0px;
+    height: calc(var(--vh) - 40px);
+    padding: 40px 0px 0px;
     opacity: 1;
   }
   .about-me {
@@ -59,8 +77,8 @@
     width: 50%;
   }
   .about-me p {
-    font-size: 1.9vw;
-    line-height: 2.3vw;
+    font-size: 32px;
+    line-height: 38px;
   }
 }
 @media only screen and (min-width: 1950px) {

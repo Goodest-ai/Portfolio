@@ -5,8 +5,8 @@ const Career = () => {
     <div className="career-section section-container">
       <div className="career-container">
         <h2>
-          My career <span>&</span>
-          <br /> experience
+          Education <span>&</span>
+          <br /> direction
         </h2>
         <div className="career-info">
           <div className="career-timeline">
@@ -15,58 +15,58 @@ const Career = () => {
           <div className="career-info-box">
             <div className="career-info-in">
               <div className="career-role">
-                <h4>Co-Founder</h4>
-                <h5>CallHQ.ai</h5>
+                <h4>Quant Track</h4>
+                <h5>Off-campus quant prep</h5>
               </div>
-              <h3>NOW</h3>
+              <h3>2026</h3>
             </div>
             <p>
-              Building CallHQ.ai, a voice AI platform for
-              automating customer calls, support, and conversions.
+              Preparing for quantitative research and trading roles through
+              alpha research, market-microstructure intuition, and disciplined
+              backtesting that turns classroom finance into testable strategies.
             </p>
           </div>
           <div className="career-info-box">
             <div className="career-info-in">
               <div className="career-role">
-                <h4>Adobe</h4>
-                <h5>6+ years · Noida</h5>
+                <h4>IIT Bombay</h4>
+                <h5>B.Tech Civil Engineering</h5>
               </div>
-              <h3>2017–24</h3>
+              <h3>2024+</h3>
             </div>
             <p>
-              Senior Lead Software Engineer (Feb 2024 – May 2024). Lead Software
-              Engineer (Feb 2021 – Feb 2024). Software Engineer II (Dec 2017 –
-              Feb 2021): internationalization, globalization, and localization for
-              Adobe Technical Communication Suite; functional and linguistic testing
-              strategy; in-house tooling; collaboration with product and engineering
-              for high-quality localized releases.
+              Second-year undergraduate (Roll No. 24B0711) with a CPI around
+              8.23. Coursework spans core civil engineering and geotechnical
+              analysis, alongside applied quantitative finance through IIT
+              Bombay programs.
             </p>
           </div>
           <div className="career-info-box">
             <div className="career-info-in">
               <div className="career-role">
-                <h4>Consultant</h4>
-                <h5>Genpact Headstrong </h5>
+                <h4>IIT Madras</h4>
+                <h5>B.Sc. Data Science &amp; Applications</h5>
               </div>
-              <h3>2016–17</h3>
+              <h3>DS</h3>
             </div>
             <p>
-              Sep 2016 – Nov 2017. Developed and maintained WCF services consumed
-              by the UI; deployment support across environments; NUnit tests and
-              coverage; bug fixes from QA and users; database work.
+              Concurrent degree focused on programming, data science, Java OOP,
+              and practical automation. Built an agentic assignment workflow with
+              Gemini 1.5 Flash and Playwright.
             </p>
           </div>
           <div className="career-info-box">
             <div className="career-info-in">
               <div className="career-role">
-                <h4>Sf Engineer</h4>
-                <h5>Infogain</h5>
+                <h4>Competitions</h4>
+                <h5>WorldQuant BRAIN · Citadel Sec</h5>
               </div>
-              <h3>2013-16</h3>
+              <h3>LIVE</h3>
             </div>
             <p>
-              Software engineering across enterprise projects, contributing to
-              design, development, and delivery of business applications.
+              Competing in the WorldQuant BRAIN IQC 2026 and applied to the
+              Citadel Securities Quantitative Research Lab with a
+              volatility-regime-adaptive mean-reversion strategy.
             </p>
           </div>
         </div>
