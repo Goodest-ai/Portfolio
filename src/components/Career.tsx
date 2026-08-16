@@ -15,15 +15,17 @@ const Career = () => {
           <div className="career-info-box">
             <div className="career-info-in">
               <div className="career-role">
-                <h4>Quant Track</h4>
-                <h5>Off-campus quant prep</h5>
+                <h4>Quantitative Research Intern</h4>
+                <h5>IITB × Citadel Securities Quant Research Lab</h5>
               </div>
               <h3>2026</h3>
             </div>
             <p>
-              Preparing for quantitative research and trading roles through
-              alpha research, market-microstructure intuition, and disciplined
-              backtesting that turns classroom finance into testable strategies.
+              Advised by Prof. Sudeep Bapat at IIT Bombay. Building a
+              dealer-flow-aware execution engine for NIFTY that slices orders on
+              GEX / Vanna / Charm, benchmarked across ~1,800 parent orders with
+              bootstrap confidence intervals, plus a daily-rebalanced three-sleeve
+              blend reaching Sharpe 2.02 at a −2.2% max drawdown out-of-sample.
             </p>
           </div>
           <div className="career-info-box">
@@ -35,10 +37,10 @@ const Career = () => {
               <h3>2024+</h3>
             </div>
             <p>
-              Second-year undergraduate (Roll No. 24B0711) with a CPI around
-              8.23. Coursework spans core civil engineering and geotechnical
-              analysis, alongside applied quantitative finance through IIT
-              Bombay programs.
+              Third-year undergraduate (Roll No. 24B0711). Coursework spans
+              linear algebra, calculus, differential equations, numerical
+              methods, probability and statistics, alongside applied
+              quantitative finance through IIT Bombay programs.
             </p>
           </div>
           <div className="career-info-box">
@@ -50,23 +52,25 @@ const Career = () => {
               <h3>DS</h3>
             </div>
             <p>
-              Concurrent degree focused on programming, data science, Java OOP,
-              and practical automation. Built an agentic assignment workflow with
-              Gemini 1.5 Flash and Playwright.
+              Concurrent online degree covering statistics for data science,
+              machine learning foundations, DBMS, and Java — the base for the
+              LightGBM, calibration, and feature-store work in my prediction
+              projects.
             </p>
           </div>
           <div className="career-info-box">
             <div className="career-info-in">
               <div className="career-role">
-                <h4>Competitions</h4>
-                <h5>WorldQuant BRAIN · Citadel Sec</h5>
+                <h4>Hackathons</h4>
+                <h5>AIC × Anthropic · Agentic AI (WnCC)</h5>
               </div>
-              <h3>LIVE</h3>
+              <h3>TOP 10</h3>
             </div>
             <p>
-              Competing in the WorldQuant BRAIN IQC 2026 and applied to the
-              Citadel Securities Quantitative Research Lab with a
-              volatility-regime-adaptive mean-reversion strategy.
+              Top 10 solo in a 24-hour AIC × Anthropic sprint with "Diagnose", a
+              Claude-powered career-diagnosis app, and Top 10 of 35 teams in a
+              36-hour Agentic AI hackathon with a persona-driven voice trainer
+              that simulates live support calls and scores agents against SOPs.
             </p>
           </div>
         </div>

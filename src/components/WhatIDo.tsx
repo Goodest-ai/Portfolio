@@ -88,19 +88,20 @@ const WhatIDo = () => {
 
             <div className="what-content-in">
               <h3>QUANT RESEARCH</h3>
-              <h4>Signals, risk, and market structure</h4>
+              <h4>Execution, signals, and portfolio construction</h4>
               <p>
-                I work on signal engineering, intraday strategy design, and risk
-                modeling — connecting classroom finance to testable, data-backed
-                trading ideas.
+                I work on order execution against dealer flow, intraday signal
+                design, and risk-aware allocation — with walk-forward validation
+                and bootstrap confidence intervals deciding what actually ships.
               </p>
               <h5>Skillset & tools</h5>
               <div className="what-content-flex">
-                <div className="what-tags">RSI / EMA / MACD</div>
-                <div className="what-tags">ATR regimes</div>
-                <div className="what-tags">MPT</div>
-                <div className="what-tags">VaR</div>
-                <div className="what-tags">Options</div>
+                <div className="what-tags">GEX / Vanna / Charm</div>
+                <div className="what-tags">VWAP execution</div>
+                <div className="what-tags">Walk-forward</div>
+                <div className="what-tags">Bootstrap CIs</div>
+                <div className="what-tags">Sharpe / VaR / CVaR</div>
+                <div className="what-tags">Vol targeting</div>
                 <div className="what-tags">Python + C++</div>
               </div>
               <div className="what-arrow"></div>
@@ -126,21 +127,21 @@ const WhatIDo = () => {
             <div className="what-corner"></div>
             <div className="what-content-in">
               <h3>AI + SYSTEMS</h3>
-              <h4>Automation, security, and algorithmic thinking</h4>
+              <h4>Models, agents, and the tooling around them</h4>
               <p>
-                I build problem-first tools: browser agents, randomness
-                analyzers, chess-search logic, WebSocket collectors, and embedded
-                prototypes.
+                I build problem-first tools: gradient-boosted prediction models
+                with calibrated outputs, LLM-backed apps, computer-vision
+                pipelines, chess-search logic, and serverless bots that stay up.
               </p>
               <h5>Skillset & tools</h5>
               <div className="what-content-flex">
                 <div className="what-tags">Python</div>
-                <div className="what-tags">Java</div>
-                <div className="what-tags">JavaScript</div>
-                <div className="what-tags">Gemini</div>
-                <div className="what-tags">Playwright</div>
-                <div className="what-tags">WebSockets</div>
-                <div className="what-tags">Arduino</div>
+                <div className="what-tags">TypeScript</div>
+                <div className="what-tags">LightGBM</div>
+                <div className="what-tags">Claude API</div>
+                <div className="what-tags">OpenCV + EasyOCR</div>
+                <div className="what-tags">Next.js</div>
+                <div className="what-tags">Cloudflare Workers</div>
               </div>
               <div className="what-arrow"></div>
             </div>

@@ -26,8 +26,8 @@ const Landing = ({ children }: PropsWithChildren) => {
             </h2>
           </div>
           <p className="landing-next-hint">
-            Scroll to explore · IIT Bombay × IIT Madras · trading systems &
-            agentic automation
+            Scroll to explore · Quant Research Intern, IITB × Citadel Securities
+            Lab
           </p>
         </div>
         {children}

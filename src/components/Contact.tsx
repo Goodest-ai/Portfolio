@@ -21,7 +21,7 @@ const Contact = () => {
             </p>
             <h4>Education</h4>
             <p>
-              B.Tech Civil Engineering, IIT Bombay — 2nd year, Roll No. 24B0711
+              B.Tech Civil Engineering, IIT Bombay — 3rd year, Roll No. 24B0711
             </p>
             <p>
               B.Sc. Data Science &amp; Applications, IIT Madras — concurrent

@@ -17,8 +17,9 @@ const imageUrls = [
   "/images/cpp.png",
   "/images/java.png",
   "/images/js.png",
+  "/images/typescript.webp",
+  "/images/mysql.webp",
   "/images/git.png",
-  "/images/arduino.png",
   "/images/latex.png",
 ];
 const textures = imageUrls.map((url) => textureLoader.load(url));
@@ -26,11 +27,13 @@ const fallbackSkills = [
   "Python",
   "C++",
   "Java",
-  "JavaScript",
-  "Playwright",
-  "WebSockets",
+  "TypeScript",
+  "SQL",
+  "pandas",
+  "scikit-learn",
+  "LightGBM",
+  "OpenCV",
   "Git",
-  "Arduino",
   "LaTeX",
 ];
 
