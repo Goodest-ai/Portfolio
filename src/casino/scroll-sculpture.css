@@ -1,0 +1,44 @@
+.scroll-sculpture {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 285px;
+  pointer-events: none;
+  user-select: none;
+  isolation: isolate;
+}
+.scroll-sculpture::before {
+  content: '';
+  position: absolute;
+  inset: 16% 5% 9%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #d5dcc128, #e8e4d400 68%);
+  z-index: -1;
+}
+.scroll-sculpture-canvas { position: absolute; inset: 0 0 19px; opacity: 0; }
+.scroll-sculpture.is-ready .scroll-sculpture-canvas { opacity: 1; }
+.scroll-sculpture-canvas > div { width: 100% !important; height: 100% !important; }
+.scroll-sculpture-canvas canvas { pointer-events: none !important; }
+.scroll-sculpture-paper { position: absolute; inset: 0 0 19px; }
+.scroll-sculpture-paper svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.scroll-sculpture-caption {
+  position: absolute;
+  inset: auto 5px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 10px;
+  border-top: 1px solid #75836235;
+  color: #59654c;
+  font: 7px/1.5 'Courier New', monospace;
+  letter-spacing: .6px;
+}
+.scroll-sculpture-caption > span:last-child { text-align: right; }
+@media (max-width: 600px) {
+  .scroll-sculpture { min-height: 270px; }
+  .scroll-sculpture-caption { font-size: 6px; letter-spacing: .4px; gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-sculpture *, .scroll-sculpture::before { animation: none !important; transition: none !important; }
+}
