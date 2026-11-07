@@ -1,0 +1,208 @@
+.casino-page .project-mechanism {
+  --pm-ink: #e8d5c5;
+  --pm-line: #a87a70;
+  --pm-accent: #e0b069;
+  position: relative;
+  width: 100vw;
+  margin: 2rem 0 2.25rem calc(50% - 50vw);
+  padding: 1.5rem 6% 1.3rem;
+  color: var(--pm-ink);
+  background: #241a24;
+  border-block: 1px solid #7a58605c;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.casino-page .project-mechanism::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 65% 40%, #b8696d24, transparent 45%), repeating-linear-gradient(90deg, transparent 0 99px, #e5c8be0a 100px);
+  pointer-events: none;
+}
+
+.casino-page .pm-heading {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  align-items: baseline;
+}
+
+.casino-page .pm-heading span {
+  font-size: .69rem;
+  letter-spacing: .15em;
+  color: #d8a696;
+  white-space: nowrap;
+}
+
+.casino-page .pm-heading strong {
+  font-family: var(--casino-serif);
+  font-size: clamp(1.4rem, 2.5vw, 2.2rem);
+  line-height: 1.05;
+  font-weight: 500;
+  text-align: right;
+}
+
+/* Execution: drawn on canvas; the script sets the final height per layout. */
+.casino-page .project-mechanism .pm-canvas {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 324px;
+  margin: 1.25rem 0 1rem;
+}
+
+/* Portfolio and trading: the viewBox scales with width, so circles stay round. */
+.casino-page .project-mechanism svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 240px;
+  margin: 1rem 0 .35rem;
+  overflow: visible;
+  fill: var(--pm-accent);
+}
+
+.casino-page .project-mechanism svg path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.casino-page .project-mechanism svg .pm-base {
+  stroke: var(--pm-line);
+  stroke-width: 2;
+  opacity: .6;
+}
+
+.casino-page .project-mechanism svg .pm-trace {
+  stroke: var(--pm-accent);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 8px #e0b06999);
+  stroke-dasharray: 1600;
+  stroke-dashoffset: 1600;
+}
+
+.casino-page .project-mechanism.is-visible svg .pm-trace {
+  animation: pm-draw 1.8s cubic-bezier(.18, .64, .3, 1) forwards;
+}
+
+.casino-page .project-mechanism.is-visible svg .pm-trace-late {
+  animation-delay: .3s;
+}
+
+.casino-page .project-mechanism svg circle {
+  stroke: #241a24;
+  stroke-width: 4;
+}
+
+.casino-page .project-mechanism ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .6rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.casino-page .project-mechanism li {
+  padding-top: .65rem;
+  border-top: 1px solid #c4a59780;
+  font-size: .69rem;
+  letter-spacing: .12em;
+  line-height: 1.4;
+  color: #efdbce;
+}
+
+.casino-page .project-mechanism li:last-child {
+  color: var(--pm-accent);
+  border-color: var(--pm-accent);
+}
+
+.casino-page .project-mechanism figcaption {
+  position: relative;
+  max-width: 680px;
+  margin-top: 1rem;
+  font-size: .78rem;
+  line-height: 1.65;
+  color: #c7aea7;
+}
+
+.casino-page .project-mechanism .pm-disclaimer {
+  display: block;
+  margin-top: .3rem;
+  font-size: .72rem;
+  font-style: italic;
+  color: #b9a39c;
+}
+
+.casino-page .pm-portfolio {
+  background: #36202e;
+}
+
+.casino-page .pm-trading {
+  background: #2c2330;
+}
+
+@keyframes pm-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@media (max-width: 600px) {
+  .casino-page .project-mechanism {
+    margin-block: 1.5rem;
+    padding: 1.15rem 6%;
+  }
+
+  .casino-page .pm-heading {
+    display: block;
+  }
+
+  .casino-page .pm-heading strong {
+    display: block;
+    text-align: left;
+    margin-top: .65rem;
+  }
+
+  .casino-page .project-mechanism .pm-canvas {
+    height: 306px;
+    margin: 1rem 0 .8rem;
+  }
+
+  .casino-page .project-mechanism svg {
+    margin: .7rem 0 .4rem;
+  }
+
+  /* Keep nodes readable when the viewBox scales down. */
+  .casino-page .project-mechanism svg circle {
+    r: 16px;
+    stroke-width: 6;
+  }
+
+  .casino-page .project-mechanism ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .7rem 1rem;
+  }
+
+  .casino-page .project-mechanism li {
+    font-size: .69rem;
+    letter-spacing: .05em;
+    overflow-wrap: anywhere;
+  }
+
+  .casino-page .project-mechanism figcaption {
+    font-size: .75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .casino-page .project-mechanism svg .pm-trace {
+    stroke-dashoffset: 0 !important;
+    animation: none !important;
+    filter: none;
+  }
+}

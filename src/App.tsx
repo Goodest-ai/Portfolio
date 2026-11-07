@@ -13,7 +13,7 @@ const DISCOVERIES_KEY = 'house-of-piyush:discoveries:v1';
 function RoomStatus({ failed = false, onClose }: { failed?: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useDialog(ref, onClose);
-  return <div className="room-loading" ref={ref} role="dialog" aria-modal="true" aria-labelledby="room-status-title"><span className="room-loading-number" aria-hidden="true">IX</span><h2 id="room-status-title">{failed ? 'The study is taking a moment.' : 'One moment. The house is keeping a secret.'}</h2><p>{failed ? 'Room 9 couldn’t open this time. Your seat at the main table is still waiting.' : 'Opening the door to Room 9…'}</p><button onClick={onClose}>Return to the casino</button></div>;
+  return <div className="room-loading" ref={ref} role="dialog" aria-modal="true" aria-labelledby="room-status-title"><span className="room-loading-number" aria-hidden="true">IX</span><h2 id="room-status-title">{failed ? 'The study is taking a moment.' : 'One moment. The house is keeping a secret.'}</h2><p>{failed ? 'Room 9 couldn’t open this time. Your seat at the main table is still waiting.' : 'Opening the door to Room 9…'}</p><button onClick={onClose}>Return to the portfolio</button></div>;
 }
 
 class RoomBoundary extends Component<{ children: ReactNode; onClose: () => void }, { failed: boolean }> {
@@ -61,7 +61,7 @@ export default function App() {
   const closeRoom = useCallback(() => {
     setShowRoom(false);
     requestAnimationFrame(() => {
-      const trigger = mapTrigger.current?.isConnected ? mapTrigger.current : document.getElementById('cp-secret-entry');
+      const trigger = mapTrigger.current?.isConnected ? mapTrigger.current : document.getElementById('cp-study-map-trigger') || document.querySelector<HTMLElement>('.cp-floorplan-clue');
       trigger?.focus({ preventScroll: true });
     });
   }, []);

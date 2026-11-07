@@ -30,20 +30,20 @@ export default function FloorPlan({ onClose, onEnterRoom, discovered }: FloorPla
             <path d="M608 315V343M598 329H618M608 308L604 318H612Z" stroke="currentColor" fill="none" />
           </svg>
           <span className="map-label map-label-table">Research table</span>
-          <span className="map-label map-label-slots">Skill slots</span>
-          <span className="map-label map-label-lobby">The grand lobby</span>
+          <span className="map-label map-label-slots">The card table</span>
+          <span className="map-label map-label-lobby">The reading room</span>
           <span className="map-label map-label-lounge">The lounge</span>
           <span className="map-label map-label-office">Contact desk</span>
           <button className={`map-secret ${revealed ? 'map-secret-open' : ''}`} onClick={() => { if (revealed) onEnterRoom(); else setRevealed(true); }} aria-label={revealed ? 'Enter the hidden Room 9' : 'Inspect the unmarked room at the end of the footprints'}>
-            <span>{revealed ? 'ROOM' : 'ROOM?'}</span><strong>9<span className="map-fraction">¾</span></strong><small>{revealed ? 'Enter the study ↗' : 'Something is off…'}</small>
+            <span>{revealed ? 'ROOM' : 'ROOM?'}</span><strong>9</strong><small>{revealed ? 'Enter the study ↗' : 'Something is off…'}</small>
           </button>
           <span className="map-entrance">↑ You are here</span>
         </div>
         <div className="map-bottom" aria-live="polite">
-          <p>{revealed ? 'A room that wasn’t there a moment ago. Curious.' : 'Those footprints seem to know something you don’t.'}</p>
+          <p>{revealed ? 'A room that wasn’t there a moment ago. Curious.' : 'The nine was right about the drawer. It has opinions about this too.'}</p>
           {revealed ? <button className="map-enter" onClick={onEnterRoom}>Open Room 9 <span aria-hidden="true">↗</span></button> : <button className="map-hint" onClick={() => setRevealed(true)}>Follow the footprints <span aria-hidden="true">↗</span></button>}
         </div>
-        <span className="map-motto">Mischief statistically managed.</span>
+        <span className="map-motto">Nothing here is statistically significant.</span>
       </div>
     </div>
   );

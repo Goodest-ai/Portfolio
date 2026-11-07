@@ -18,7 +18,7 @@ export default function ProjectDialog({ project, onClose }: { project: Project; 
         <p className="project-dialog-description">{project.description}</p>
         <ul className="project-dialog-skills" aria-label="Skills used">{project.skills.map((skill) => <li key={skill}>{skill}</li>)}</ul>
         <div className="project-dialog-actions">
-          {project.link ? <a className="house-action" href={project.link} target="_blank" rel="noreferrer">Explore the repository <span aria-hidden="true">↗</span></a> : <a className="house-action" href={`mailto:piyushkariwal@iitb.ac.in?subject=${encodeURIComponent(`Let's talk about ${project.title}`)}`}>Discuss the research <span aria-hidden="true">↗</span></a>}
+          {project.link ? <a className="house-action" href={project.link} target="_blank" rel="noreferrer">Explore the repository <span aria-hidden="true">↗</span></a> : <a className="house-action" href={`mailto:24b0711@iitb.ac.in?subject=${encodeURIComponent(`Let's talk about ${project.title}`)}`}>Discuss the research <span aria-hidden="true">↗</span></a>}
           <button className="house-text-action" onClick={onClose}>Back to projects</button>
         </div>
       </div>
