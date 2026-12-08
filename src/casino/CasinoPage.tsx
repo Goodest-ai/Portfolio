@@ -9,6 +9,8 @@ import SleeveLab from './work/SleeveLab';
 import SignalLab from './work/SignalLab';
 import ProjectDeck from './work/ProjectDeck';
 import StoryBeats from './work/StoryBeats';
+import ExplodedView from './work/ExplodedView';
+import LiquidDraft from './work/LiquidDraft';
 import CountUp from './work/CountUp';
 import CopyEmail from './work/CopyEmail';
 import './work/work-lab.css';
@@ -81,7 +83,7 @@ export default function CasinoPage({ onOpenMap, onOpenProject, soundEnabled, onT
         <div className="cp-work-stories">{featuredProjects.map((project, index) => <article className={`cp-work-story cp-work-story-${index + 1}`} data-work-story id={`work-${project.id}`} key={project.id}>
           <div className="cp-story-meta"><span>{project.number} / {project.category}</span><span>{storyNotes[index].context}</span></div>
           <div className="cp-story-grid">
-            <div className="cp-story-heading"><h3>{project.title}</h3><p>{project.summary}</p><button className="cp-text-link" onClick={() => onOpenProject(project.id)}>Read the project <Arrow diagonal /></button></div>
+            <div className="cp-story-heading"><h3>{project.title}</h3><p>{project.summary}</p><button className="cp-text-link" onClick={() => onOpenProject(project.id)}>Read the project <Arrow diagonal /></button><ExplodedView id={project.id} title={project.title} /></div>
             <div className="cp-story-body"><StoryBeats index={index} method={storyNotes[index].method} /><div className="cp-story-facts">{project.facts.slice(0, 2).map(fact => <div key={fact.label}><strong><CountUp value={fact.value} /></strong><span>{fact.label}</span></div>)}</div><p className="cp-study-note">{index === 1 ? 'Reported study results · out of sample, 2024–26.' : index === 0 ? 'Evaluation across approximately 1,800 parent orders.' : 'Figures refer to the project’s reported study.'}</p>{project.link && <a className="cp-story-repo" href={project.link} target="_blank" rel="noreferrer">View source on GitHub <Arrow diagonal /></a>}</div>
           </div>
           {index === 0 ? <ProjectMechanism /> : index === 1 ? <SleeveLab /> : <SignalLab />}
@@ -98,7 +100,7 @@ export default function CasinoPage({ onOpenMap, onOpenProject, soundEnabled, onT
       </section>
 
       <div className="cp-github-live" id="github"><CurrentWork /></div>
-      <section className="cp-intro cp-section" id="person" aria-label="Introduction"><div className="cp-intro-main" data-reveal><p className="cp-eyebrow">THE PERSON BEHIND THE DESK</p><h2>I take my work seriously.<br /><em>Myself? Depends on the day.</em></h2><p className="cp-intro-lede">I’m <strong>Piyush Kariwal.</strong> An IIT Bombay student working across quantitative research and software. I like a good question, a working system, and people who’ll stay for the post-game argument.</p><div className="cp-hero-actions"><a href="#contact" className="cp-button">Pull up a chair <Arrow /></a><a href="#about" className="cp-text-link">Personal footnotes <Arrow diagonal /></a></div></div><FieldNotes /></section>
+      <section className="cp-intro cp-section" id="person" aria-label="Introduction"><div className="cp-intro-main" data-reveal><p className="cp-eyebrow">THE PERSON BEHIND THE DESK</p><LiquidDraft><h2>I take my work seriously.<br /><em>Myself? Depends on the day.</em></h2><p className="cp-intro-lede">I’m <strong>Piyush Kariwal.</strong> An IIT Bombay student working across quantitative research and software. I like a good question, a working system, and people who’ll stay for the post-game argument.</p></LiquidDraft><div className="cp-hero-actions"><a href="#contact" className="cp-button">Pull up a chair <Arrow /></a><a href="#about" className="cp-text-link">Personal footnotes <Arrow diagonal /></a></div></div><FieldNotes /></section>
       <ComedyInterlude />
 
       {PLAYGROUND_ENABLED && <section className="cp-playground cp-section" id="skills" aria-labelledby="cp-playground-title"><details className="cp-play-disclosure"><summary><span><span className="cp-eyebrow">OPTIONAL SIDE QUEST</span><strong id="cp-playground-title">A small break from the serious stuff.</strong></span><span className="cp-play-open">Enter the playground <span aria-hidden="true">+</span></span></summary><div className="cp-play-content"><div className="cp-play-intro"><p>A skill machine, a secret study, and a little magic.<br />{' '}Because a portfolio can have a sense of humor.</p><button className="cp-sound" onClick={onToggleSound} aria-pressed={soundEnabled}>Sound {soundEnabled ? 'on' : 'off'}<span aria-hidden="true">{soundEnabled ? '◉' : '○'}</span></button></div><SlotMachine onOpenProject={onOpenProject} soundEnabled={soundEnabled} /><div className="cp-secret-entry"><div><span className="cp-eyebrow">JUST AROUND THE CORNER</span><h3>There’s a room<br />{' '}that’s a little hard to find.</h3><p>The map is unusually helpful. The portrait has opinions.</p></div><button className="cp-text-link" id="cp-secret-entry" onClick={onOpenMap}>Find your way in <Arrow diagonal /></button></div></div></details></section>}

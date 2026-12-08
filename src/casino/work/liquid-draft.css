@@ -1,0 +1,18 @@
+/* The first draft under the introduction. The SVG sits over the typeset text and only shows
+   through the liquid hole the cursor opens (see LiquidDraft.tsx). */
+.casino-page .ld { position: relative; }
+.casino-page .ld-draft { position: absolute; inset: 0; z-index: 1; overflow: visible; pointer-events: none; }
+/* A lifted edge, so the hole reads as a lens of wet paper rather than text simply vanishing. */
+.casino-page .ld-sheet { filter: drop-shadow(0 4px 14px #000a); }
+.casino-page .ld-paper { fill: var(--lp-paper-lit); }
+.casino-page .ld-rule { stroke: #c9bca2; stroke-width: 1; opacity: .7; }
+.casino-page .ld-line, .casino-page .ld-small { font-family: var(--lp-hand); }
+.casino-page .ld-line { fill: var(--lp-pencil); }
+.casino-page .ld-small { fill: var(--lp-ink-muted); }
+.casino-page .ld-underline { fill: none; stroke: var(--lp-pencil); stroke-width: 2.2; stroke-linecap: round; opacity: .8; }
+
+.casino-page .ld-toggle { display: inline-flex; align-items: center; min-height: 40px; margin-top: 8px; padding: 0; border: 0; background: none; color: var(--lp-pencil-light); font: 30px/1 var(--lp-hand); cursor: pointer; transform: rotate(-1.5deg); transform-origin: left center; }
+.casino-page .ld-toggle:hover { color: var(--lp-lamp); }
+.casino-page .ld-toggle:focus-visible { outline: 2px solid var(--lp-lamp); outline-offset: 4px; }
+.casino-page .ld-spoken { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.casino-page .ld-spoken[hidden] { display: none; }

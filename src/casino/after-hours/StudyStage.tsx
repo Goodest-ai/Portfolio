@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, type MutableRefObject } from 'react';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
-import { createStudyTextures } from './textures';
+import { createStudyTextures, pageSize } from './textures';
 import { ContactShadow, Desk, DeskProps, Knight, LampModel, Room } from './StudySet';
 import Notebook from './Notebook';
 
@@ -36,15 +36,51 @@ const wideShots: Shot[] = [
   { at: .18, pos: vector(-.7, 3.4, 10.6), look: vector(1.05, 1.3, -.1), fov: 31, shiftX: -.16, shiftY: 0 },
   { at: .46, pos: vector(1.15, 5.05, 4.15), look: vector(1.02, .84, .2), fov: 31, shiftX: -.18, shiftY: 0 },
   { at: .78, pos: vector(1.2, 6.2, 3.9), look: vector(1.06, .84, .52), fov: 31, shiftX: -.2, shiftY: 0 },
-  { at: 1, pos: vector(1.5, 2.15, .02), look: vector(1.5, .9, -.32), fov: 34, shiftX: 0, shiftY: 0 },
 ];
 const tallShots: Shot[] = [
   { at: 0, pos: vector(.8, 5.1, 13.2), look: vector(.95, 1.1, -.2), fov: 36, shiftX: 0, shiftY: -.14 },
   { at: .18, pos: vector(1, 5.6, 11.8), look: vector(1.15, 1, -.1), fov: 36, shiftX: 0, shiftY: -.14 },
   { at: .46, pos: vector(1.5, 7.9, 3.9), look: vector(1.5, .84, .2), fov: 34, shiftX: 0, shiftY: -.14 },
   { at: .78, pos: vector(1.7, 10.2, 3.9), look: vector(1.7, .84, .5), fov: 34, shiftX: 0, shiftY: -.15 },
-  { at: 1, pos: vector(1.5, 3.3, .1), look: vector(1.5, .9, -.32), fov: 36, shiftX: 0, shiftY: 0 },
 ];
+
+/*
+ * The dive. After the last shot the camera drops straight down on to the right-hand page and
+ * stops where the page's own ruling lands exactly on the paper the work section is printed on:
+ * lines 34px apart, counted up from the bottom of the screen, with the red margin at 3.2%.
+ * The crossfade to that paper is then paper on paper, with nothing to ghost.
+ */
+const DIVE = [.78, .94] as const;
+const SCREEN_RULE = 34, SCREEN_MARGIN = .032;
+/* The ruled page in world units, and its ruling in texture pixels (see ruleLines in textures.ts). */
+const SHEET = { w: 1.66 * BOOK.scale, h: 2.23 * BOOK.scale, left: BOOK.x + .01 * BOOK.scale, top: BOOK.z - 2.23 * BOOK.scale / 2, y: BOOK.y + .081 * BOOK.scale };
+const RULE = { first: 255, last: 1275, gap: 85, margin: 112, end: 990 };
+const LOOK_DOWN = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
+
+function landing(width: number, height: number, fov: number, out: THREE.Vector3) {
+  const tall = SHEET.h / SHEET.w;
+  /* Wide enough that the ruling runs off the right edge, tall enough that it covers top to bottom. */
+  const reach = (RULE.end - RULE.margin) / pageSize.width;
+  const ruled = (RULE.last - RULE.first) / pageSize.height;
+  const needed = Math.max(width * (1 - SCREEN_MARGIN) / reach, height / (tall * ruled)) + 4;
+  /* Every page line must fall on a screen line, so the page's line gap is a whole number of 34px gaps. */
+  const gapPerPixel = tall * RULE.gap / pageSize.height;
+  const sheetPixels = Math.ceil(needed * gapPerPixel / SCREEN_RULE) * SCREEN_RULE / gapPerPixel;
+  const perUnit = sheetPixels / SHEET.w;
+  const distance = height / (perUnit * 2 * Math.tan(THREE.MathUtils.degToRad(fov) / 2));
+  const margin = SHEET.left + RULE.margin / pageSize.width * SHEET.w;
+  const x = margin - (SCREEN_MARGIN * width - .5 - width / 2) / perUnit;
+  const first = SHEET.top + RULE.first / pageSize.height * SHEET.h;
+  const last = SHEET.top + RULE.last / pageSize.height * SHEET.h;
+  const half = height / 2 / perUnit;
+  let z = clamp(BOOK.z - .15, first + half, last - half);
+  /* Slide by under one line so the page's lines sit on the screen's. */
+  const lineY = height / 2 + (first - z) * perUnit;
+  let shift = ((height - .5 - lineY) % SCREEN_RULE + SCREEN_RULE) % SCREEN_RULE;
+  if (shift > SCREEN_RULE / 2) shift -= SCREEN_RULE;
+  z -= shift / perUnit;
+  return out.set(x, SHEET.y + distance, z);
+}
 
 function shotAt(shots: Shot[], p: number) {
   let index = 0;
@@ -76,6 +112,7 @@ export default function StudyStage({ progress, pointer, lamp, flip, knight, comp
   const steam = useRef<Array<THREE.Sprite | null>>([]);
   const lookTarget = useMemo(() => new THREE.Vector3(), []);
   const scratch = useMemo(() => new THREE.Vector3(), []);
+  const landingSpot = useMemo(() => new THREE.Vector3(), []);
   const aimObject = useMemo(() => { const object = new THREE.Object3D(); object.position.copy(LAMP_AIM); return object; }, []);
   const beamRotation = useMemo(() => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), LAMP_HEAD.clone().sub(LAMP_AIM).normalize()), []);
   const dustPositions = useMemo(() => {
@@ -131,23 +168,31 @@ export default function StudyStage({ progress, pointer, lamp, flip, knight, comp
     const aspect = size.width / Math.max(size.height, 1);
     const fit = clamp((compact ? .46 : 1.45) / aspect, 1, 1.9);
     const fitStrength = 1 - ease(.8, 1, p);
+    const dive = ease(DIVE[0], DIVE[1], p), loose = 1 - dive;
     const breathe = s.ambient ? Math.sin(time * .32) * .012 : 0;
     lookTarget.lerpVectors(a.look, b.look, t);
     scratch.lerpVectors(a.pos, b.pos, t).sub(lookTarget).multiplyScalar(1 + (fit - 1) * fitStrength).add(lookTarget);
-    camera.position.set(scratch.x + s.x * .22, scratch.y - s.y * .12 + breathe, scratch.z);
+    /* Pointer drift and breathing settle out as the camera lands, so the page holds still. */
+    camera.position.set(scratch.x + s.x * .22 * loose, scratch.y + (breathe - s.y * .12) * loose, scratch.z);
     camera.lookAt(lookTarget);
     const lens = camera as THREE.PerspectiveCamera;
     lens.fov = THREE.MathUtils.lerp(a.fov, b.fov, t);
+    if (dive > 0) {
+      camera.position.lerp(landing(size.width, size.height, lens.fov, landingSpot), dive);
+      camera.quaternion.slerp(LOOK_DOWN, dive);
+    }
     const narrow = compact || aspect < 1.1;
-    const shiftX = narrow ? 0 : THREE.MathUtils.lerp(a.shiftX, b.shiftX, t);
-    const shiftY = compact ? THREE.MathUtils.lerp(a.shiftY, b.shiftY, t) : narrow ? -.12 * (1 - t) : 0;
+    const shiftX = (narrow ? 0 : THREE.MathUtils.lerp(a.shiftX, b.shiftX, t)) * loose;
+    const shiftY = (compact ? THREE.MathUtils.lerp(a.shiftY, b.shiftY, t) : narrow ? -.12 * (1 - t) : 0) * loose;
     lens.setViewOffset(size.width, size.height, shiftX * size.width, shiftY * size.height, size.width, size.height);
 
-    /* Three project cards, dealt one at a time from the deck on to the page. */
+    /* Three project cards, dealt one at a time from the deck on to the page. On a tall screen the
+       landing frame still holds them, so they slide off the foot of the page before the paper takes over. */
+    const sweep = aspect < 1.1 ? ease(.86, .94, p) * 1.9 : 0;
     dealt.current.forEach((card, index) => {
       if (!card) return;
       const deal = ease(.58 + index * .04, .68 + index * .04, p);
-      const fanX = .9 + index * .66, fanZ = 1.24 + Math.abs(index - 1) * .05;
+      const fanX = .9 + index * .66, fanZ = 1.24 + Math.abs(index - 1) * .05 + sweep;
       card.position.set(
         THREE.MathUtils.lerp(3.72, fanX, deal),
         THREE.MathUtils.lerp(.87 + index * .006, PAGE_TOP + .012 + index * .008, deal) + Math.sin(deal * Math.PI) * .75,
@@ -173,10 +218,13 @@ export default function StudyStage({ progress, pointer, lamp, flip, knight, comp
 
     /* Lighting. Warm lamp in front, cool moon from behind. Switching off trades one for the other. */
     const flicker = s.ambient ? 1 + Math.sin(time * 7.3) * .006 + Math.sin(time * 2.1) * .008 : 1;
-    const on = level.lamp * flicker;
+    /* Once the camera has landed, the lamp goes down: the page darkens in the scene itself, so the hand-off
+       to the night page is dark into dark rather than lit paper fading through grey. */
+    const dusk = ease(DIVE[1], .985, p);
+    const on = level.lamp * flicker * (1 - dusk);
     if (spot.current) spot.current.intensity = 96 * on;
     if (spill.current) spill.current.intensity = 6 * on;
-    if (moon.current) moon.current.intensity = .55 + (1 - level.lamp) * 1.25;
+    if (moon.current) moon.current.intensity = (.55 + (1 - level.lamp) * 1.25) * (1 - dusk * .8);
     if (shadeInner.current) shadeInner.current.color.setRGB(1.5 * on + .02, 1.05 * on + .02, .62 * on + .03);
     if (bulb.current) bulb.current.emissiveIntensity = 3.4 * on;
     if (halo.current) (halo.current.material as THREE.SpriteMaterial).opacity = .42 * on;
@@ -202,16 +250,16 @@ export default function StudyStage({ progress, pointer, lamp, flip, knight, comp
   const hotspot = { onPointerOver: hover(true), onPointerOut: hover(false) };
 
   return <>
-    <color attach="background" args={['#120c16']} />
-    <fog attach="fog" args={['#120c16', 16, 34]} />
+    <color attach="background" args={['#0f1218']} />
+    <fog attach="fog" args={['#0f1218', 16, 34]} />
     <primitive attach="environment" object={textures.environment} />
-    <hemisphereLight args={['#4a3d5a', '#1c1216', .85]} />
+    <hemisphereLight args={['#3a4357', '#14130f', .85]} />
     <directionalLight ref={moon} position={[7, 6.5, -3.5]} intensity={.55} color="#9db6e4" />
     <spotLight ref={spot} position={LAMP_HEAD} target={aimObject} angle={.86} penumbra={1} intensity={96} distance={15} decay={2} color="#ffc98e" castShadow shadow-mapSize={compact ? [768, 768] : [2048, 2048]} shadow-bias={-.0004} shadow-radius={6} shadow-camera-near={.2} shadow-camera-far={12} />
     <primitive object={aimObject} />
     <pointLight ref={spill} position={[LAMP_HEAD.x, LAMP_HEAD.y + .55, LAMP_HEAD.z]} intensity={6} distance={9} decay={2} color="#f4b67c" />
     <pointLight position={[-6.8, 5.2, -2.8]} intensity={7} distance={8} decay={2} color="#e4a166" />
-    <directionalLight position={[-2, 3, 9]} intensity={.32} color="#c9a0a8" />
+    <directionalLight position={[-2, 3, 9]} intensity={.32} color="#a9abb8" />
 
     <Room textures={textures} />
     <Desk textures={textures} />
@@ -254,7 +302,7 @@ export default function StudyStage({ progress, pointer, lamp, flip, knight, comp
 
     <group ref={drawer} position={[1.75, .13, 2.15]}>
       <mesh castShadow receiveShadow><boxGeometry args={[2.9, .42, 1.75]} /><meshStandardMaterial map={textures.wood} color="#6c4835" roughness={.45} /></mesh>
-      <mesh position={[0, .215, -.02]}><boxGeometry args={[2.67, .012, 1.56]} /><meshStandardMaterial color="#261b24" roughness={.98} /></mesh>
+      <mesh position={[0, .215, -.02]}><boxGeometry args={[2.67, .012, 1.56]} /><meshStandardMaterial color="#1c2822" roughness={.98} /></mesh>
       <mesh position={[0, .224, 0]} rotation={[-Math.PI / 2, 0, -.03]}><planeGeometry args={[1.4, .93]} /><meshStandardMaterial map={textures.note} roughness={.9} /></mesh>
       <mesh position={[0, -.02, .94]}><boxGeometry args={[.62, .04, .08]} /><meshStandardMaterial color="#c9c7bf" metalness={1} roughness={.17} /></mesh>
     </group>

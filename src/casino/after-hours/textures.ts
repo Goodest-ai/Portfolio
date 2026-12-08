@@ -5,8 +5,8 @@ const HAND = '"Reenie Beanie","Bradley Hand","Segoe Print",cursive';
 const SERIF = '"Cormorant Garamond",Georgia,serif';
 const SANS = '"DM Sans",Arial,sans-serif';
 const PAGE = { width: 1024, height: 1400 };
-const PLUM = '#7c3a50';
-const INK = '#2c2730';
+const PLUM = '#a8433a';
+const INK = '#25262b';
 
 export const chrome = { color: '#c9c7bf', metalness: 1, roughness: .17 };
 export const brass = { color: '#a98a57', metalness: .9, roughness: .3 };
@@ -64,7 +64,7 @@ export function createStudyTextures(onRepaint?: () => void) {
 
   const felt = texture(512, 512, ctx => {
     const random = rng(733);
-    ctx.fillStyle = '#4a2440'; ctx.fillRect(0, 0, 512, 512);
+    ctx.fillStyle = '#1f3a2e'; ctx.fillRect(0, 0, 512, 512);
     for (let i = 0; i < 52000; i++) {
       ctx.fillStyle = random() > .5 ? 'rgba(214,170,192,.06)' : 'rgba(0,0,0,.08)';
       ctx.fillRect(random() * 512, random() * 512, 1, 2);
@@ -89,7 +89,7 @@ export function createStudyTextures(onRepaint?: () => void) {
   const ruleLines = (ctx: CanvasRenderingContext2D) => {
     ctx.strokeStyle = '#c9bca2'; ctx.lineWidth = 1.4;
     for (let y = 255; y < 1320; y += 85) { ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(990, y); ctx.stroke(); }
-    ctx.strokeStyle = '#b98a8f'; ctx.beginPath(); ctx.moveTo(112, 40); ctx.lineTo(112, 1360); ctx.stroke();
+    ctx.strokeStyle = '#c98479'; ctx.beginPath(); ctx.moveTo(112, 40); ctx.lineTo(112, 1360); ctx.stroke();
   };
 
   const pageRight = texture(PAGE.width, PAGE.height, ctx => {
@@ -99,30 +99,30 @@ export function createStudyTextures(onRepaint?: () => void) {
 
   const pageLeft = texture(PAGE.width, PAGE.height, ctx => {
     paperGrain(ctx, 277, 'right'); ruleLines(ctx);
-    ctx.fillStyle = '#4c4048'; ctx.font = `92px ${HAND}`; ctx.fillText('House rules', 130, 170);
+    ctx.fillStyle = '#403f3d'; ctx.font = `92px ${HAND}`; ctx.fillText('House rules', 130, 170);
     ctx.font = `76px ${HAND}`;
     [['1. Write the question down first.', 340], ['2. Assume the backtest is lying.', 510], ['3. One more round is not a plan.', 680]]
       .forEach(([line, y]) => ctx.fillText(String(line), 130, Number(y)));
-    ctx.fillStyle = '#8a7a78'; ctx.font = `62px ${HAND}`; ctx.fillText('(see rule 3.)', 620, 850);
+    ctx.fillStyle = '#7f7770'; ctx.font = `62px ${HAND}`; ctx.fillText('(see rule 3.)', 620, 850);
   }, true);
 
   const titleLeaf = texture(PAGE.width, PAGE.height, ctx => {
     paperGrain(ctx, 519, 'left');
-    ctx.fillStyle = '#4c4048'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#403f3d'; ctx.textAlign = 'center';
     ctx.font = `italic 500 92px ${SERIF}`; ctx.fillText('Field notes.', 530, 560);
     ctx.font = `500 24px ${SANS}`; ctx.fillStyle = PLUM; ctx.fillText('NOTHING HERE HAS BEEN PEER REVIEWED', 530, 650);
-    ctx.fillStyle = '#6e5f60'; ctx.fillText('(BY ANYONE WHO LIKES ME)', 530, 695);
+    ctx.fillStyle = '#5f5a55'; ctx.fillText('(BY ANYONE WHO LIKES ME)', 530, 695);
   }, true);
 
   const endpaper = texture(512, 700, ctx => {
-    ctx.fillStyle = '#4a2740'; ctx.fillRect(0, 0, 512, 700);
+    ctx.fillStyle = '#3a1a17'; ctx.fillRect(0, 0, 512, 700);
     ctx.strokeStyle = '#b69764'; ctx.globalAlpha = .28; ctx.lineWidth = 1.5;
     for (let x = -700; x < 1200; x += 26) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 700, 700); ctx.stroke(); }
   });
 
   const cover = texture(768, 1024, ctx => {
     const random = rng(61);
-    ctx.fillStyle = '#3f2238'; ctx.fillRect(0, 0, 768, 1024);
+    ctx.fillStyle = '#4a1f1c'; ctx.fillRect(0, 0, 768, 1024);
     for (let i = 0; i < 26000; i++) { ctx.fillStyle = 'rgba(244,214,177,.04)'; ctx.fillRect(random() * 768, random() * 1024, 1, 2); }
     ctx.strokeStyle = '#b4935c'; ctx.lineWidth = 2; ctx.strokeRect(46, 46, 676, 932);
     ctx.fillStyle = '#cdb27b'; ctx.textAlign = 'center'; ctx.font = `500 25px ${SANS}`; ctx.fillText('NOT QUITE FINISHED', 384, 244);
@@ -189,7 +189,7 @@ export function createStudyTextures(onRepaint?: () => void) {
     ctx.strokeStyle = '#d4c8ae'; ctx.lineWidth = 2; ctx.strokeRect(20, 20, 472, 676);
   };
   const back = texture(512, 716, ctx => {
-    ctx.fillStyle = '#4f2840'; ctx.fillRect(0, 0, 512, 716);
+    ctx.fillStyle = '#4a1f1c'; ctx.fillRect(0, 0, 512, 716);
     ctx.strokeStyle = '#bd9c68'; ctx.lineWidth = 3; ctx.strokeRect(24, 24, 464, 668); ctx.strokeRect(34, 34, 444, 648);
     ctx.save(); ctx.beginPath(); ctx.rect(34, 34, 444, 648); ctx.clip();
     ctx.globalAlpha = .42; ctx.lineWidth = 2;
@@ -198,7 +198,7 @@ export function createStudyTextures(onRepaint?: () => void) {
       ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x - 716, 716); ctx.stroke();
     }
     ctx.restore();
-    ctx.fillStyle = '#4f2840'; ctx.beginPath(); ctx.ellipse(256, 358, 84, 108, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#4a1f1c'; ctx.beginPath(); ctx.ellipse(256, 358, 84, 108, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#dcc89e'; ctx.font = `92px ${SERIF}`; ctx.textAlign = 'center'; ctx.fillText('?', 256, 386);
   }, true);
 
@@ -220,7 +220,7 @@ export function createStudyTextures(onRepaint?: () => void) {
     });
     lines.push(current);
     lines.slice(0, 3).forEach((line, index) => ctx.fillText(line, 256, 470 + index * 56));
-    ctx.fillStyle = '#6e5f60'; ctx.font = `500 20px ${SANS}`;
+    ctx.fillStyle = '#5f5a55'; ctx.font = `500 20px ${SANS}`;
     ctx.fillText(project.category.toUpperCase(), 256, 668);
   }, true));
 
@@ -285,9 +285,9 @@ export function createStudyTextures(onRepaint?: () => void) {
   });
 
   const environment = texture(1024, 512, ctx => {
-    ctx.fillStyle = '#120d18'; ctx.fillRect(0, 0, 1024, 512);
+    ctx.fillStyle = '#0e1117'; ctx.fillRect(0, 0, 1024, 512);
     const warm = ctx.createRadialGradient(300, 150, 0, 300, 150, 260);
-    warm.addColorStop(0, '#d9a56f'); warm.addColorStop(1, 'rgba(36,24,32,0)');
+    warm.addColorStop(0, '#d9a56f'); warm.addColorStop(1, 'rgba(24,28,36,0)');
     ctx.fillStyle = warm; ctx.fillRect(0, 0, 1024, 512);
     ctx.fillStyle = '#9db0cc'; ctx.fillRect(700, 90, 110, 210);
     ctx.fillStyle = '#f0d6a4'; ctx.fillRect(250, 120, 44, 140);

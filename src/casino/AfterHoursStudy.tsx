@@ -36,25 +36,25 @@ function StillLife() {
   return <div className="ah-still" aria-hidden="true">
     <svg viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice">
       <defs>
-        <linearGradient id="ah-wall" x2="0" y2="1"><stop stopColor="#1e1726" /><stop offset="1" stopColor="#251822" /></linearGradient>
-        <linearGradient id="ah-wood" x2=".2" y2="1"><stop stopColor="#634331" /><stop offset=".6" stopColor="#3e2924" /><stop offset="1" stopColor="#21171c" /></linearGradient>
+        <linearGradient id="ah-wall" x2="0" y2="1"><stop stopColor="#171b24" /><stop offset="1" stopColor="#1c1f27" /></linearGradient>
+        <linearGradient id="ah-wood" x2=".2" y2="1"><stop stopColor="#634331" /><stop offset=".6" stopColor="#3e2924" /><stop offset="1" stopColor="#1d1714" /></linearGradient>
         <radialGradient id="ah-light"><stop stopColor="#e6b87d" stopOpacity=".38" /><stop offset="1" stopColor="#b78142" stopOpacity="0" /></radialGradient>
         <linearGradient id="ah-ivory"><stop stopColor="#f3e4c4" /><stop offset="1" stopColor="#a28e76" /></linearGradient>
         <filter id="ah-soft"><feGaussianBlur stdDeviation="18" /></filter>
       </defs>
       <path fill="url(#ah-wall)" d="M0 0h1400v900H0z" />
-      <path fill="#263044" opacity=".65" d="M1110 90h230v350h-230z" /><path stroke="#13121b" strokeWidth="14" d="M1225 90v350m-115-170h230" />
+      <path fill="#263044" opacity=".65" d="M1110 90h230v350h-230z" /><path stroke="#12141a" strokeWidth="14" d="M1225 90v350m-115-170h230" />
       <path stroke="#74533b" strokeWidth="2" opacity=".3" d="M0 430h1400M140 430v400m300-400v400m300-400v400m300-400v400" />
       <path fill="url(#ah-wood)" stroke="#805c3c" strokeWidth="2" d="m235 470 720-100 530 330-932 186L235 550Z" />
-      <path fill="#2a1d23" d="m235 550 318 336 932-186v34L553 920 235 586Z" />
-      <path fill="#432638" stroke="#8e6b4e" d="m480 500 464-68 339 205-589 116Z" />
+      <path fill="#241b17" d="m235 550 318 336 932-186v34L553 920 235 586Z" />
+      <path fill="#1f3a2e" stroke="#8e6b4e" d="m480 500 464-68 339 205-589 116Z" />
       <ellipse cx="860" cy="560" rx="470" ry="270" fill="url(#ah-light)" />
-      <ellipse cx="949" cy="654" rx="115" ry="30" fill="#0c0711" opacity=".7" filter="url(#ah-soft)" />
-      <g transform="translate(790 477) rotate(-9)"><path fill="#2a1929" stroke="#b09a70" d="M0 0h180l87 195H53Z" /><path fill="#e1d2b0" d="m8 8 165-1 80 175-192 9Z" /><path stroke="#947c60" opacity=".5" d="m45 60 138-5m-126 32 138-5m-127 32 138-5m-126 32 138-5" /></g>
-      <g transform="translate(1072 650) rotate(13)"><rect width="64" height="92" rx="4" fill="#eee2c7" /><text x="9" y="25" fill="#5f3145" fontFamily="Georgia" fontSize="21">9</text><text x="30" y="65" textAnchor="middle" fill="#5f3145" fontSize="36">♦</text></g>
-      <g transform="translate(1185 400) scale(.6)"><ellipse cx="0" cy="235" rx="62" ry="20" fill="#b0a28c" /><path fill="url(#ah-ivory)" d="M-49 220h98c-17-42-4-69-6-112-2-43-23-77-54-88l-21-19-6 31-37 43-5 22 22 10 33-24c15 41-12 70-24 97Z" /><circle cx="-25" cy="54" r="4" fill="#32262a" /><ellipse cx="0" cy="220" rx="50" ry="11" fill="#c7b797" /></g>
+      <ellipse cx="949" cy="654" rx="115" ry="30" fill="#0a0c10" opacity=".7" filter="url(#ah-soft)" />
+      <g transform="translate(790 477) rotate(-9)"><path fill="#431c19" stroke="#b09a70" d="M0 0h180l87 195H53Z" /><path fill="#e1d2b0" d="m8 8 165-1 80 175-192 9Z" /><path stroke="#947c60" opacity=".5" d="m45 60 138-5m-126 32 138-5m-127 32 138-5m-126 32 138-5" /></g>
+      <g transform="translate(1072 650) rotate(13)"><rect width="64" height="92" rx="4" fill="#eee2c7" /><text x="9" y="25" fill="#a8433a" fontFamily="Georgia" fontSize="21">9</text><text x="30" y="65" textAnchor="middle" fill="#a8433a" fontSize="36">♦</text></g>
+      <g transform="translate(1185 400) scale(.6)"><ellipse cx="0" cy="235" rx="62" ry="20" fill="#b0a28c" /><path fill="url(#ah-ivory)" d="M-49 220h98c-17-42-4-69-6-112-2-43-23-77-54-88l-21-19-6 31-37 43-5 22 22 10 33-24c15 41-12 70-24 97Z" /><circle cx="-25" cy="54" r="4" fill="#2b2a2a" /><ellipse cx="0" cy="220" rx="50" ry="11" fill="#c7b797" /></g>
       <g transform="translate(610 190)"><ellipse cx="0" cy="300" rx="69" ry="20" fill="#b5a080" /><path stroke="#a08b66" strokeWidth="10" fill="none" d="M0 292V110c0-70 90-90 200-82" /><path fill="#26332c" stroke="#a38b5c" strokeWidth="3" d="m196 0 60-3 66 74-188 16Z" /><ellipse cx="228" cy="80" rx="92" ry="13" fill="#ffd9a0" opacity=".85" /><path fill="#ffcf94" opacity=".07" d="M136 86h184l130 260H40Z" /></g>
-      <path fill="#0d0a13" opacity=".15" d="M0 0h1400v900H0z" />
+      <path fill="#0b0d12" opacity=".15" d="M0 0h1400v900H0z" />
     </svg>
   </div>;
 }
@@ -143,7 +143,7 @@ export default function AfterHoursStudy({ onOpenMap, onPaper }: { onOpenMap: () 
       const p = progress.current;
       const step = THREE.MathUtils.smoothstep;
       // Each caption is fully gone before the next one starts, so headlines never double up.
-      const weights = [1 - step(p, .1, .17), step(p, .24, .3) * (1 - step(p, .5, .55)), step(p, .6, .66) * (1 - step(p, .84, .89))];
+      const weights = [1 - step(p, .1, .17), step(p, .24, .3) * (1 - step(p, .5, .55)), step(p, .6, .66) * (1 - step(p, .79, .835))];
       captions.current.forEach((caption, index) => {
         if (!caption) return;
         caption.style.opacity = String(weights[index]);
@@ -151,9 +151,12 @@ export default function AfterHoursStudy({ onOpenMap, onPaper }: { onOpenMap: () 
         caption.style.visibility = weights[index] < .01 ? 'hidden' : 'visible';
       });
       element.style.setProperty('--ah-progress', String(p));
-      if (paper.current) paper.current.style.opacity = String(step(p, .86, .975));
-      element.style.setProperty('--ah-dim', String(step(p, .2, .28) * (1 - step(p, .86, .9))));
-      const onPage = p > .87;
+      // The camera lands on the page at .94 (see DIVE in StudyStage) and the lamp dims until .985;
+      // the night page takes over once the scene is already dark.
+      if (paper.current) paper.current.style.opacity = String(step(p, .962, .992));
+      element.style.setProperty('--ah-dim', String(step(p, .2, .28) * (1 - step(p, .79, .85))));
+      element.style.setProperty('--ah-land', String(step(p, .8, .93)));
+      const onPage = p > .96;
       if (onPage !== wasOnPage) { wasOnPage = onPage; onPaper?.(onPage); }
       const uiHidden = p > .9;
       chrome.current.forEach(item => { if (item) { item.style.opacity = String(1 - step(p, .84, .9)); item.style.visibility = uiHidden ? 'hidden' : 'visible'; } });

@@ -112,7 +112,7 @@ export default function Notebook({ textures, progress, levels }: Props) {
   const top = BOARD + BLOCK;
   return <group>
     {/* Back board and the stack of pages on the right. */}
-    <mesh position={[W / 2 + .01, BOARD / 2, 0]} castShadow receiveShadow><boxGeometry args={[W + .02, BOARD, H + .05]} /><meshStandardMaterial color="#3a2035" roughness={.72} /></mesh>
+    <mesh position={[W / 2 + .01, BOARD / 2, 0]} castShadow receiveShadow><boxGeometry args={[W + .02, BOARD, H + .05]} /><meshStandardMaterial color="#431c19" roughness={.72} /></mesh>
     <mesh position={[W / 2, BOARD + BLOCK / 2, 0]} castShadow receiveShadow><boxGeometry args={[W - .02, BLOCK, H]} /><meshStandardMaterial color="#d3c6a9" roughness={.9} /></mesh>
     <mesh position={[W / 2, top + .0012, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[W - .02, H]} /><meshStandardMaterial map={textures.pageRight} roughness={.82} /></mesh>
     <mesh position={[W / 2, top + .0024, 0]} rotation={[-Math.PI / 2, 0, 0]} material={ink} renderOrder={2}><planeGeometry args={[W - .02, H]} /></mesh>
@@ -121,7 +121,7 @@ export default function Notebook({ textures, progress, levels }: Props) {
       <meshBasicMaterial ref={glowPage} map={textures.glowPage} transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
     </mesh>
     {/* Spine. */}
-    <mesh position={[0, .03, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[.034, .034, H + .05, 12, 1, false]} /><meshStandardMaterial color="#2e1a2b" roughness={.6} /></mesh>
+    <mesh position={[0, .03, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[.034, .034, H + .05, 12, 1, false]} /><meshStandardMaterial color="#331614" roughness={.6} /></mesh>
     {/* The leaf that turns: a title page in front, house rules on the back. */}
     <group position={[0, top + .004, 0]}>
       <mesh geometry={leaf} castShadow receiveShadow><meshStandardMaterial map={textures.titleLeaf} roughness={.85} side={THREE.FrontSide} /></mesh>
@@ -129,7 +129,7 @@ export default function Notebook({ textures, progress, levels }: Props) {
     </group>
     {/* The cover carries its own page stack, so the book opens level. */}
     <group ref={cover} position={[0, BOARD + BLOCK * 2 + BOARD, 0]}>
-      <mesh position={[W / 2 + .01, 0, 0]} castShadow receiveShadow><boxGeometry args={[W + .02, BOARD, H + .05]} /><meshStandardMaterial color="#3f2238" roughness={.72} /></mesh>
+      <mesh position={[W / 2 + .01, 0, 0]} castShadow receiveShadow><boxGeometry args={[W + .02, BOARD, H + .05]} /><meshStandardMaterial color="#4a1f1c" roughness={.72} /></mesh>
       <mesh position={[W / 2 + .01, BOARD / 2 + .0012, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[W, H + .03]} /><meshStandardMaterial map={textures.cover} roughness={.74} /></mesh>
       <mesh position={[W / 2 + .01, BOARD / 2 + .0024, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={3}>
         <planeGeometry args={[W, H + .03]} />
@@ -141,7 +141,7 @@ export default function Notebook({ textures, progress, levels }: Props) {
     {/* The pen that writes by itself. Nobody has asked it to stop. */}
     <group ref={pen}>
       <group position={[0, .62, 0]}>
-        <mesh castShadow><cylinderGeometry args={[.028, .028, 1.05, 16]} /><meshStandardMaterial color="#231b24" roughness={.22} metalness={.4} /></mesh>
+        <mesh castShadow><cylinderGeometry args={[.028, .028, 1.05, 16]} /><meshStandardMaterial color="#1e1c1d" roughness={.22} metalness={.4} /></mesh>
         <mesh position={[0, .46, 0]}><cylinderGeometry args={[.03, .03, .2, 16]} /><meshStandardMaterial {...chrome} /></mesh>
         <mesh position={[0, -.58, 0]} rotation={[Math.PI, 0, 0]}><coneGeometry args={[.028, .12, 16]} /><meshStandardMaterial {...chrome} /></mesh>
       </group>

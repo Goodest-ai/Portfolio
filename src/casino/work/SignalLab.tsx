@@ -2,9 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { backtest, config, indicators, signalOrder, syntheticBars, warmup, type SignalId, type Trade } from './signals';
 
 const signalInfo: Record<SignalId, { name: string; rule: string; colour: string }> = {
-  bb: { name: 'Bollinger bounce', rule: 'Price pierces the 20-bar, 2σ band and closes back inside, with RSI and a calm EMA 50 agreeing.', colour: '#e0b069' },
-  rsi: { name: 'RSI reversal', rule: 'RSI 14 was beyond 30 or 70 in the last three bars and is turning back, on a confirming candle.', colour: '#de8fa2' },
-  vwap: { name: 'VWAP + EMA', rule: 'Price is stretched past both the day’s VWAP and EMA 20, RSI is extreme, and the candle turns.', colour: '#9fc3b4' },
+  bb: { name: 'Bollinger bounce', rule: 'Price pierces the 20-bar, 2σ band and closes back inside, with RSI and a calm EMA 50 agreeing.', colour: '#e2a24a' },
+  rsi: { name: 'RSI reversal', rule: 'RSI 14 was beyond 30 or 70 in the last three bars and is turning back, on a confirming candle.', colour: '#e58f7c' },
+  vwap: { name: 'VWAP + EMA', rule: 'Price is stretched past both the day’s VWAP and EMA 20, RSI is extreme, and the candle turns.', colour: '#8fbba5' },
 };
 const DAYS = 30;
 const minuteLabel = (minute: number) => `${Math.floor(minute / 60)}:${String(minute % 60).padStart(2, '0')}`;

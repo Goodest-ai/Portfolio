@@ -37,7 +37,7 @@ export function Knight() {
 function Books({ textures }: { textures: StudyTextures }) {
   const ref = useRef<THREE.InstancedMesh>(null);
   const books = useMemo(() => {
-    const palette = ['#4b2636', '#34403f', '#6c4a35', '#3f2e48', '#7b583d', '#2b2830', '#642f36', '#474535', '#9c7c52'];
+    const palette = ['#5a2a26', '#34403f', '#6c4a35', '#2e3a4f', '#7b583d', '#2a2b30', '#642f36', '#474535', '#9c7c52'];
     let seed = 2207;
     const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     const placed: Array<{ x: number; y: number; h: number; w: number; d: number; tilt: number; color: string }> = [];
@@ -73,13 +73,13 @@ function Books({ textures }: { textures: StudyTextures }) {
     </instancedMesh>
     {[-1.5, -.2, 1.1, 2.4, 3.7, 5, 6.3].map(y => <mesh key={y} position={[-6, y - .05, -4.5]}><boxGeometry args={[9.7, .1, 1]} /><meshStandardMaterial map={textures.wood} color="#4a3024" roughness={.6} /></mesh>)}
     {[-10.8, -6.9, -3.6, -1.15].map(x => <mesh key={x} position={[x, 2, -4.5]}><boxGeometry args={[.1, 9, 1]} /><meshStandardMaterial map={textures.wood} color="#4a3024" roughness={.6} /></mesh>)}
-    <mesh position={[-6, 2, -4.98]}><boxGeometry args={[9.7, 9, .04]} /><meshStandardMaterial color="#160f15" roughness={1} /></mesh>
+    <mesh position={[-6, 2, -4.98]}><boxGeometry args={[9.7, 9, .04]} /><meshStandardMaterial color="#11141a" roughness={1} /></mesh>
   </group>;
 }
 
 export function Room({ textures }: { textures: StudyTextures }) {
   return <group>
-    <mesh position={[0, 3, -5.1]} receiveShadow><boxGeometry args={[30, 12, .2]} /><meshStandardMaterial color="#2a1c2a" roughness={.95} dithering /></mesh>
+    <mesh position={[0, 3, -5.1]} receiveShadow><boxGeometry args={[30, 12, .2]} /><meshStandardMaterial color="#1a1f28" roughness={.95} dithering /></mesh>
     <mesh position={[0, -2.15, 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[34, 26]} /><meshStandardMaterial map={textures.wood} color="#3a2a26" roughness={.55} metalness={.05} dithering /></mesh>
     <Books textures={textures} />
     {/* Picture on the wall between shelf and window, with its own small light. */}
@@ -94,8 +94,8 @@ export function Room({ textures }: { textures: StudyTextures }) {
     {/* Window and curtain. */}
     <group position={[6.1, 3.1, -4.96]}>
       <mesh><planeGeometry args={[3.5, 5]} /><meshBasicMaterial map={textures.night} /></mesh>
-      {[-1.75, 0, 1.75].map(x => <mesh key={x} position={[x, 0, .06]}><boxGeometry args={[.1, 5.1, .14]} /><meshStandardMaterial color="#17131a" roughness={.5} /></mesh>)}
-      {[-2.5, -.2, 2.5].map(y => <mesh key={y} position={[0, y, .06]}><boxGeometry args={[3.6, .1, .14]} /><meshStandardMaterial color="#17131a" roughness={.5} /></mesh>)}
+      {[-1.75, 0, 1.75].map(x => <mesh key={x} position={[x, 0, .06]}><boxGeometry args={[.1, 5.1, .14]} /><meshStandardMaterial color="#13161c" roughness={.5} /></mesh>)}
+      {[-2.5, -.2, 2.5].map(y => <mesh key={y} position={[0, y, .06]}><boxGeometry args={[3.6, .1, .14]} /><meshStandardMaterial color="#13161c" roughness={.5} /></mesh>)}
       <mesh position={[-2.25, -.75, .24]}><planeGeometry args={[1.25, 8]} /><meshStandardMaterial map={textures.curtain} roughness={.95} /></mesh>
     </group>
     {/* A chair pulled up on the visitor's side, for later. */}
@@ -110,7 +110,7 @@ export function Room({ textures }: { textures: StudyTextures }) {
 export function Desk({ textures }: { textures: StudyTextures }) {
   return <group>
     <RoundedBox args={[10.6, .3, 6.5]} radius={.12} smoothness={3} position={[0, .61, 0]} castShadow receiveShadow><meshStandardMaterial map={textures.wood} color="#a27f62" roughness={.38} metalness={.02} bumpMap={textures.wood} bumpScale={.5} dithering /></RoundedBox>
-    <mesh position={[.05, .775, .25]} receiveShadow><boxGeometry args={[5.5, .022, 4.3]} /><meshPhysicalMaterial map={textures.felt} roughness={1} sheen={1} sheenColor="#a0627f" sheenRoughness={.55} dithering /></mesh>
+    <mesh position={[.05, .775, .25]} receiveShadow><boxGeometry args={[5.5, .022, 4.3]} /><meshPhysicalMaterial map={textures.felt} roughness={1} sheen={1} sheenColor="#5d8a72" sheenRoughness={.55} dithering /></mesh>
     {[-1, 1].map(side => <mesh key={side} position={[.05 + side * 2.68, .788, .25]}><boxGeometry args={[.009, .004, 4.15]} /><meshStandardMaterial {...brass} roughness={.5} /></mesh>)}
     {[-1.82, 2.32].map(z => <mesh key={z} position={[.05, .788, z]}><boxGeometry args={[5.37, .004, .009]} /><meshStandardMaterial {...brass} roughness={.5} /></mesh>)}
     {[-4.5, 4.5].map(x => [-2.6, 2.6].map(z => <mesh key={`${x}${z}`} position={[x, -.85, z]} castShadow><boxGeometry args={[.46, 2.6, .46]} /><meshStandardMaterial map={textures.wood} color="#4b3026" roughness={.5} /></mesh>))}
@@ -134,7 +134,7 @@ export function DeskProps() {
   return <group>
     <group position={[-3.45, .78, -1.5]} rotation={[0, .13, 0]}>
       {[0, 1, 2].map(i => <group key={i} position={[i * .07, .075 + i * .16, 0]} rotation={[0, i * -.09, 0]}>
-        <RoundedBox args={[1.18, .15, 1.65]} radius={.025} smoothness={2} castShadow receiveShadow><meshStandardMaterial color={['#273234', '#6d493b', '#3a2638'][i]} roughness={.75} /></RoundedBox>
+        <RoundedBox args={[1.18, .15, 1.65]} radius={.025} smoothness={2} castShadow receiveShadow><meshStandardMaterial color={['#273234', '#6d493b', '#2e3644'][i]} roughness={.75} /></RoundedBox>
         <mesh position={[.02, 0, .02]}><boxGeometry args={[1.14, .1, 1.6]} /><meshStandardMaterial color="#baaa8a" roughness={.9} /></mesh>
       </group>)}
     </group>

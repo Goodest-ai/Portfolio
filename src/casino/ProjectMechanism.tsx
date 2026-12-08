@@ -26,10 +26,10 @@ const laneWeights = [
   [3, 1, 4, 1, 3],
 ];
 const inputs = ['GEX', 'VANNA', 'CHARM'];
-const AMBER = '224,176,105';
-const IVORY = '241,231,214';
-const CHROME = '203,191,180';
-const INK = '36,26,36';
+const AMBER = '226,162,74';
+const IVORY = '237,228,209';
+const CHROME = '190,188,180';
+const INK = '22,26,34';
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;

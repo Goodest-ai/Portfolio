@@ -1,9 +1,9 @@
 import { useId, useState } from 'react';
 
 const sleeves = [
-  { name: 'Pairs', colour: '#e0b069' },
-  { name: 'Low-vol equities', colour: '#de8fa2' },
-  { name: 'Gold', colour: '#9fc3b4' },
+  { name: 'Pairs', colour: '#8fbba5' },
+  { name: 'Low-vol equities', colour: '#e58f7c' },
+  { name: 'Gold', colour: '#e2a24a' },
 ];
 /** Quick scenarios. Each is a set of example inputs, not an estimate from the study. */
 const presets = [
