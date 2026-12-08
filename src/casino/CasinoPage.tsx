@@ -1,10 +1,17 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { featuredProjects, projects } from './content';
+import { featuredProjects } from './content';
 import CurrentWork from './CurrentWork';
 import ComedyInterlude from './ComedyInterlude';
 import SlotMachine from './SlotMachine';
 import ProjectMechanism from './ProjectMechanism';
+import SleeveLab from './work/SleeveLab';
+import SignalLab from './work/SignalLab';
+import ProjectDeck from './work/ProjectDeck';
+import StoryBeats from './work/StoryBeats';
+import CountUp from './work/CountUp';
+import CopyEmail from './work/CopyEmail';
+import './work/work-lab.css';
 import usePortfolioMotion from './usePortfolioMotion';
 import './casino.css';
 
@@ -30,7 +37,7 @@ function Arrow({ diagonal = false }: { diagonal?: boolean }) {
 function FieldNotes() {
   return <aside className="cp-dossier cp-dossier-compact" aria-label="A few field notes about Piyush">
     <div className="cp-dossier-top"><span>FIELD NOTES</span><span>PK / 01</span></div>
-    <dl><div><dt>BASED AT</dt><dd>IIT Bombay, Mumbai</dd></div><div><dt>USUALLY THINKING ABOUT</dt><dd>Research, code, the next move.</dd></div><div><dt>OFF THE CLOCK</dt><dd>Chess. Poker. Good company.</dd></div></dl>
+    <dl><div><dt>STUDYING</dt><dd>Civil Engineering, IIT Bombay. Data Science &amp; Applications, IIT Madras.</dd></div><div><dt>USUALLY THINKING ABOUT</dt><dd>Research, code, the next move.</dd></div><div><dt>OFF THE CLOCK</dt><dd>Chess. Poker. Good company.</dd></div></dl>
     <p className="cp-dossier-note">This is the professional website. It was briefly left unsupervised.</p>
   </aside>;
 }
@@ -47,7 +54,6 @@ class StudyBoundary extends Component<{ children: ReactNode }, { failed: boolean
 
 export default function CasinoPage({ onOpenMap, onOpenProject, soundEnabled, onToggleSound }: CasinoPageProps) {
   const root = useRef<HTMLDivElement>(null);
-  const [archiveOpen, setArchiveOpen] = useState(false);
   usePortfolioMotion(root);
   const [overStudy, setOverStudy] = useState(true);
   const [onPaper, setOnPaper] = useState(false);
@@ -76,13 +82,12 @@ export default function CasinoPage({ onOpenMap, onOpenProject, soundEnabled, onT
           <div className="cp-story-meta"><span>{project.number} / {project.category}</span><span>{storyNotes[index].context}</span></div>
           <div className="cp-story-grid">
             <div className="cp-story-heading"><h3>{project.title}</h3><p>{project.summary}</p><button className="cp-text-link" onClick={() => onOpenProject(project.id)}>Read the project <Arrow diagonal /></button></div>
-            <div className="cp-story-body"><h4>THE METHOD</h4><p>{storyNotes[index].method}</p><div className="cp-story-facts">{project.facts.slice(0, 2).map(fact => <div key={fact.label}><strong>{fact.value}</strong><span>{fact.label}</span></div>)}</div><p className="cp-study-note">{index === 1 ? 'Reported study results · out of sample, 2024–26.' : index === 0 ? 'Evaluation across approximately 1,800 parent orders.' : 'Figures refer to the project’s reported study.'}</p>{project.link && <a className="cp-story-repo" href={project.link} target="_blank" rel="noreferrer">View source on GitHub <Arrow diagonal /></a>}</div>
+            <div className="cp-story-body"><StoryBeats index={index} method={storyNotes[index].method} /><div className="cp-story-facts">{project.facts.slice(0, 2).map(fact => <div key={fact.label}><strong><CountUp value={fact.value} /></strong><span>{fact.label}</span></div>)}</div><p className="cp-study-note">{index === 1 ? 'Reported study results · out of sample, 2024–26.' : index === 0 ? 'Evaluation across approximately 1,800 parent orders.' : 'Figures refer to the project’s reported study.'}</p>{project.link && <a className="cp-story-repo" href={project.link} target="_blank" rel="noreferrer">View source on GitHub <Arrow diagonal /></a>}</div>
           </div>
-          <ProjectMechanism type={index === 0 ? 'execution' : index === 1 ? 'portfolio' : 'trading'} />
+          {index === 0 ? <ProjectMechanism /> : index === 1 ? <SleeveLab /> : <SignalLab />}
           <div className="cp-story-foot"><span>{project.skills.slice(0, 3).join(' / ')}</span><aside>{storyNotes[index].note}</aside></div>
         </article>)}</div>
-        <div className="cp-more-work" data-reveal><p>Also: cricket probabilities, poker vision,<br />{' '}a chess engine, and other reasonable rabbit holes.</p><button className="cp-text-link" onClick={() => setArchiveOpen(!archiveOpen)} aria-expanded={archiveOpen} aria-controls="cp-complete-deck">{archiveOpen ? 'Close project index' : `All ${projects.length} projects`}<span aria-hidden="true">{archiveOpen ? '−' : '+'}</span></button></div>
-        {archiveOpen && <div className="cp-archive" id="cp-complete-deck">{projects.map(project => <button className="cp-archive-row" onClick={() => onOpenProject(project.id)} key={project.id}><span>{project.number}</span><span><strong>{project.title}</strong><small>{project.summary}</small></span><span className="cp-archive-category">{project.category}</span><Arrow diagonal /></button>)}</div>}
+        <ProjectDeck onOpenProject={onOpenProject} />
       </section>
 
       <section className="cp-strategy-feature" aria-labelledby="cp-strategy-title">
@@ -96,15 +101,10 @@ export default function CasinoPage({ onOpenMap, onOpenProject, soundEnabled, onT
       <section className="cp-intro cp-section" id="person" aria-label="Introduction"><div className="cp-intro-main" data-reveal><p className="cp-eyebrow">THE PERSON BEHIND THE DESK</p><h2>I take my work seriously.<br /><em>Myself? Depends on the day.</em></h2><p className="cp-intro-lede">I’m <strong>Piyush Kariwal.</strong> An IIT Bombay student working across quantitative research and software. I like a good question, a working system, and people who’ll stay for the post-game argument.</p><div className="cp-hero-actions"><a href="#contact" className="cp-button">Pull up a chair <Arrow /></a><a href="#about" className="cp-text-link">Personal footnotes <Arrow diagonal /></a></div></div><FieldNotes /></section>
       <ComedyInterlude />
 
-      <section className="cp-about cp-section" id="about" aria-labelledby="cp-about-title">
-        <div className="cp-section-heading" data-reveal><div><p className="cp-eyebrow">02 / PERSONAL FOOTNOTES</p><h2 id="cp-about-title">There is a person<br />{' '}<em>attached to the projects.</em></h2></div><span className="cp-about-note">Peer reviewed by friends.<br />{' '}Results were mixed.</span></div>
-        <div className="cp-personality-grid"><div className="cp-about-intro" data-reveal><p>I study Civil Engineering at IIT Bombay and Data Science &amp; Applications at IIT Madras. I’ve explored execution research and portfolio construction at the IITB × Citadel Securities Quant Research Lab.</p><p>I’m drawn to the overlap between mathematics and making things. I care about doing good work, asking better questions, and finding out what an idea can survive.</p><p>I also like a party, a long evening with friends, and a sitcom reference deployed with unnecessary confidence. Range is important.</p><span className="cp-personal-signature">Piyush Kariwal.</span></div><div className="cp-personality-notes" data-reveal><article><span>i. CHESS</span><h3>I can explain the position.<br />{' '}<em>The chess clock has other plans.</em></h3><p>Patience, calculation, and the occasional elegant plan that the other person rudely refuses to cooperate with.</p></article><article><span>ii. POKER</span><h3>Comfortable with uncertainty.<br />{' '}<em>Less so with bad table etiquette.</em></h3><p>A good mix of probabilities, people, and decisions where you don’t get to know everything first.</p></article><article><span>iii. GOOD COMPANY</span><h3>Excellent at committing to the bit.<br />{' '}<em>Even when the room votes against it.</em></h3><p>My kind of sitcom energy: Brooklyn Nine-Nine, How I Met Your Mother, and Modern Family. A room-wide sigh at my dad joke still counts as audience participation.</p></article></div></div>
-      </section>
-
       {PLAYGROUND_ENABLED && <section className="cp-playground cp-section" id="skills" aria-labelledby="cp-playground-title"><details className="cp-play-disclosure"><summary><span><span className="cp-eyebrow">OPTIONAL SIDE QUEST</span><strong id="cp-playground-title">A small break from the serious stuff.</strong></span><span className="cp-play-open">Enter the playground <span aria-hidden="true">+</span></span></summary><div className="cp-play-content"><div className="cp-play-intro"><p>A skill machine, a secret study, and a little magic.<br />{' '}Because a portfolio can have a sense of humor.</p><button className="cp-sound" onClick={onToggleSound} aria-pressed={soundEnabled}>Sound {soundEnabled ? 'on' : 'off'}<span aria-hidden="true">{soundEnabled ? '◉' : '○'}</span></button></div><SlotMachine onOpenProject={onOpenProject} soundEnabled={soundEnabled} /><div className="cp-secret-entry"><div><span className="cp-eyebrow">JUST AROUND THE CORNER</span><h3>There’s a room<br />{' '}that’s a little hard to find.</h3><p>The map is unusually helpful. The portrait has opinions.</p></div><button className="cp-text-link" id="cp-secret-entry" onClick={onOpenMap}>Find your way in <Arrow diagonal /></button></div></div></details></section>}
 
-      <section className="cp-contact cp-section" id="contact" aria-labelledby="cp-contact-title"><div className="cp-contact-lamp" aria-hidden="true"><span className="cp-lamp-shade" /><span className="cp-lamp-neck" /><span className="cp-lamp-base" /></div><div className="cp-contact-top" data-reveal><p className="cp-eyebrow">03 / AFTER HOURS</p><span>OPEN TO A GOOD CONVERSATION <Arrow diagonal /></span></div><h2 id="cp-contact-title" data-reveal>Interesting problem?<br />{' '}<em>Pull up a chair.</em></h2><div className="cp-contact-bottom" data-reveal><p>Research, engineering, an interesting problem.<br />{' '}I will try to resist opening with a statistical joke.</p><div className="cp-contact-links"><a href="mailto:24b0711@iitb.ac.in" className="cp-email">24b0711@iitb.ac.in <Arrow diagonal /></a><a href="https://www.linkedin.com/in/piyush-kariwal-7a395717b" target="_blank" rel="noreferrer">LinkedIn <Arrow diagonal /></a></div></div></section>
+      <section className="cp-contact cp-section" id="contact" aria-labelledby="cp-contact-title"><div className="cp-contact-lamp" aria-hidden="true"><span className="cp-lamp-shade" /><span className="cp-lamp-neck" /><span className="cp-lamp-base" /></div><div className="cp-contact-top" data-reveal><p className="cp-eyebrow">03 / AFTER HOURS</p><span>OPEN TO A GOOD CONVERSATION <Arrow diagonal /></span></div><h2 id="cp-contact-title" data-reveal>Interesting problem?<br />{' '}<em>Pull up a chair.</em></h2><div className="cp-contact-bottom" data-reveal><p>Research, engineering, an interesting problem.<br />{' '}I will try to resist opening with a statistical joke.</p><div className="cp-contact-links"><a href="mailto:24b0711@iitb.ac.in" className="cp-email">24b0711@iitb.ac.in <Arrow diagonal /></a><CopyEmail address="24b0711@iitb.ac.in" /><a href="https://www.linkedin.com/in/piyush-kariwal-7a395717b" target="_blank" rel="noreferrer">LinkedIn <Arrow diagonal /></a></div></div></section>
     </main>
-    <footer className="cp-footer"><span>PIYUSH KARIWAL © {new Date().getFullYear()}</span><span>END OF PAGE. THE TANGENTS CONTINUE IN PERSON.</span><button className="cp-floorplan-clue" type="button" onClick={onOpenMap} aria-label="Open the portfolio floor plan">P.S. This page has a floor plan.</button><a href="#home">Back to the beginning ↑</a></footer>
+    <footer className="cp-footer"><span>PIYUSH KARIWAL © {new Date().getFullYear()}</span><span>END OF PAGE. THE TANGENTS CONTINUE IN PERSON.</span><button className="cp-floorplan-clue" type="button" onClick={onOpenMap}>P.S. This page has a floor plan.</button><a href="#home">Back to the beginning ↑</a></footer>
   </div>;
 }

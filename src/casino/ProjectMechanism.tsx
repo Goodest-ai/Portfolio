@@ -1,27 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import './project-mechanism.css';
+import Term from './work/Term';
 
-type Mechanism = 'execution' | 'portfolio' | 'trading';
+type Mechanism = 'execution';
 
-const notes: Record<Mechanism, { label: string; title: string; stages: string[]; detail: string; disclaimer?: string }> = {
+const notes: Record<Mechanism, { label: string; title: string; stages: string[]; disclaimer: string }> = {
   execution: {
     label: '01 / ORDER ROUTE',
     title: 'One parent order. Several possible paths.',
     stages: ['PARENT ORDER', 'GEX / VANNA / CHARM', 'FIVE EXECUTORS', 'VWAP COMPARISON'],
-    detail: 'Dealer positioning informs how an order is sliced; five executors are compared with the same benchmark.',
     disclaimer: 'Schedules are drawn for illustration. They are not study data.',
-  },
-  portfolio: {
-    label: '02 / RISK BUDGET',
-    title: 'Three different sleeves become one portfolio.',
-    stages: ['PAIRS', 'LOW VOL EQUITIES', 'GOLD', 'ONE RISK BUDGET'],
-    detail: 'Inverse-volatility weights and volatility targeting bring different sources of return onto a shared scale.',
-  },
-  trading: {
-    label: '03 / SYSTEM TRACE',
-    title: 'A signal is only the beginning.',
-    stages: ['SIGNALS', 'FILTERS', 'ORDER', 'ATR EXIT'],
-    detail: 'The system connects layered signals to execution and position management, then evaluates the complete path.',
   },
 };
 
@@ -70,7 +58,8 @@ function buildSlices(blockShare: number): Slice[] {
   });
 }
 
-function drawExecution(ctx: CanvasRenderingContext2D, W: number, H: number, wide: boolean, p: number) {
+function drawExecution(ctx: CanvasRenderingContext2D, W: number, H: number, wide: boolean, p: number, focus: number | null) {
+  const dim = (lane: number) => focus === null || lane === focus ? 1 : .22;
   const blockShare = wide ? .36 : .42;
   const slices = buildSlices(blockShare);
   const gutter = wide ? 96 : 0;
@@ -97,7 +86,7 @@ function drawExecution(ctx: CanvasRenderingContext2D, W: number, H: number, wide
     const y = laneY(lane);
     ctx.strokeStyle = `rgba(${CHROME},${.2 * fan})`;
     ctx.beginPath(); ctx.moveTo(gutter, y + .5); ctx.lineTo(lineX, y + .5); ctx.stroke();
-    ctx.fillStyle = `rgba(${CHROME},${labelAlpha})`;
+    ctx.fillStyle = lane === focus ? `rgba(${AMBER},${labelAlpha})` : `rgba(${CHROME},${labelAlpha * (focus === null ? 1 : .45)})`;
     ctx.font = font();
     ctx.textAlign = 'left';
     if (wide) ctx.fillText(`EXECUTOR ${lane + 1}`, 0, y + 4);
@@ -160,8 +149,8 @@ function drawExecution(ctx: CanvasRenderingContext2D, W: number, H: number, wide
     }
   } else {
     const cut = ease(.2, .3, p) * 1.5;
-    ctx.fillStyle = `rgb(${AMBER})`;
     slices.forEach(slice => {
+      ctx.fillStyle = `rgba(${AMBER},${dim(slice.lane)})`;
       // The furthest slices leave first so the block unpacks without overlaps.
       const start = .3 + (1 - slice.index / slice.count) * .2 + slice.lane * .012;
       const travel = ease(start, start + .36, p);
@@ -182,8 +171,45 @@ function drawExecution(ctx: CanvasRenderingContext2D, W: number, H: number, wide
   }
 }
 
-function ExecutionCanvas() {
+/** Example slicing shapes, one per lane. They describe the drawing, not the study's executors. */
+const laneShapes = [
+  { name: 'Even', text: 'Equal slices spread across the whole window.' },
+  { name: 'Front-loaded', text: 'Large slices early, tapering off later.' },
+  { name: 'Back-loaded', text: 'Starts small and leaves the bigger slices for later.' },
+  { name: 'Hump', text: 'Builds up to the middle of the window, then eases off.' },
+  { name: 'Irregular', text: 'Uneven sizes, the way a schedule looks when it reacts to conditions.' },
+];
+const laneAt = (y: number, wide: boolean) => {
+  const top = wide ? 54 : 52, pitch = wide ? 46 : 44;
+  const lane = Math.floor((y - top) / pitch);
+  return lane >= 0 && lane < laneWeights.length ? lane : null;
+};
+
+/** What each stage of the drawing means, and the drawing progress that shows it best. */
+const stageText = [
+  { at: .1, text: <>One large <Term k="parent order" /> arrives. Sent all at once, it would push the price against itself.</> },
+  { at: .25, text: <>Before slicing, the engine reads dealer positioning: <Term k="GEX" />, <Term k="Vanna" /> and <Term k="Charm" />.</> },
+  { at: .62, text: <>Five executors each cut the same order into smaller child trades, in their own pattern.</> },
+  { at: 1, text: <>Every executor is scored against the same <Term k="VWAP" /> benchmark, with <Term k="bootstrap CI">confidence intervals</Term> and <Term k="walk-forward" /> testing.</> },
+];
+const stageOf = (p: number) => p < .15 ? 0 : p < .32 ? 1 : p < .72 ? 2 : 3;
+
+type CanvasProps = { pinned: number | null; focus: number | null; onStage: (stage: number) => void; onUnpin: () => void; onPick: (lane: number | null) => void };
+
+function ExecutionCanvas({ pinned, focus, onStage, onUnpin, onPick }: CanvasProps) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const pin = useRef({ value: pinned, focus, at: 0, wide: true, onStage, onUnpin, redraw: () => {} });
+  pin.current.onStage = onStage;
+  pin.current.onUnpin = onUnpin;
+  useEffect(() => {
+    pin.current.value = pinned;
+    pin.current.at = window.scrollY;
+    pin.current.redraw();
+  }, [pinned]);
+  useEffect(() => {
+    pin.current.focus = focus;
+    pin.current.redraw();
+  }, [focus]);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -193,6 +219,7 @@ function ExecutionCanvas() {
     let frame = 0, W = 0, H = 0, wide = true, inView = false, disposed = false;
 
     const progress = () => {
+      if (pin.current.value !== null) return pin.current.value;
       if (motion.matches) return 1;
       const vh = window.innerHeight;
       const start = vh * .92, end = vh * .18;
@@ -201,16 +228,24 @@ function ExecutionCanvas() {
     const draw = () => {
       frame = 0;
       if (disposed || !W) return;
-      drawExecution(ctx, W, H, wide, progress());
+      const p = progress();
+      drawExecution(ctx, W, H, wide, p, pin.current.focus);
+      pin.current.onStage(stageOf(p));
     };
     const request = () => { if (!frame) frame = requestAnimationFrame(draw); };
-    const scroll = () => { if (inView) request(); };
+    const scroll = () => {
+      // Scrolling on hands the drawing back to the page.
+      if (pin.current.value !== null && Math.abs(window.scrollY - pin.current.at) > 80) pin.current.onUnpin();
+      if (inView) request();
+    };
+    pin.current.redraw = request;
     const resize = () => {
       const next = canvas.clientWidth;
       if (!next) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = next;
       wide = W >= 640;
+      pin.current.wide = wide;
       H = wide ? 54 + 46 * 5 + 40 : 52 + 44 * 5 + 34;
       canvas.style.height = `${H}px`;
       canvas.width = Math.round(W * dpr);
@@ -221,7 +256,6 @@ function ExecutionCanvas() {
     const listen = () => {
       window.removeEventListener('scroll', scroll);
       window.removeEventListener('resize', scroll);
-      if (motion.matches) return;
       window.addEventListener('scroll', scroll, { passive: true });
       window.addEventListener('resize', scroll, { passive: true });
     };
@@ -255,24 +289,16 @@ function ExecutionCanvas() {
     };
   }, []);
 
-  return <canvas ref={ref} className="pm-canvas" aria-hidden="true" />;
+  // Pointer users can tap a lane directly; keyboard users have the buttons below.
+  const pick = (event: React.MouseEvent<HTMLCanvasElement>) => {
+    const lane = laneAt(event.clientY - event.currentTarget.getBoundingClientRect().top, pin.current.wide);
+    if (lane !== null) onPick(lane);
+  };
+  return <canvas ref={ref} className="pm-canvas" aria-hidden="true" onClick={pick} />;
 }
 
-function Route({ type }: { type: Exclude<Mechanism, 'execution'> }) {
-  if (type === 'portfolio') return <>
-    <path className="pm-base" d="M55 28 C245 28 360 100 600 100 M55 100 H600 M55 172 C245 172 360 100 600 100 M600 100 H940" />
-    <path className="pm-trace" d="M55 28 C245 28 360 100 600 100 H940" />
-    <path className="pm-trace pm-trace-late" d="M55 100 H600 M55 172 C245 172 360 100 600 100" />
-    <circle cx="55" cy="28" r="8" /><circle cx="55" cy="100" r="8" /><circle cx="55" cy="172" r="8" /><circle cx="600" cy="100" r="10" /><circle cx="940" cy="100" r="8" />
-  </>;
-  return <>
-    <path className="pm-base" d="M55 100 H315 C355 100 365 45 410 45 H560 C620 45 625 100 685 100 H940 M315 100 C355 100 365 155 410 155 H560 C620 155 625 100 685 100" />
-    <path className="pm-trace" d="M55 100 H315 C355 100 365 45 410 45 H560 C620 45 625 100 685 100 H940" />
-    <circle cx="55" cy="100" r="8" /><circle cx="315" cy="100" r="8" /><circle cx="560" cy="45" r="7" /><circle cx="560" cy="155" r="7" /><circle cx="685" cy="100" r="8" /><circle cx="940" cy="100" r="8" />
-  </>;
-}
-
-export default function ProjectMechanism({ type }: { type: Mechanism }) {
+export default function ProjectMechanism() {
+  const type: Mechanism = 'execution';
   const ref = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -284,16 +310,31 @@ export default function ProjectMechanism({ type }: { type: Mechanism }) {
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
+  const [stage, setStage] = useState(0);
+  const [pinned, setPinned] = useState<number | null>(null);
+  const [focus, setFocus] = useState<number | null>(null);
+  const pick = (lane: number | null) => {
+    const next = lane === focus ? null : lane;
+    setFocus(next);
+    // Show the lanes spread out, so the chosen shape is visible.
+    if (next !== null && stage < 2) setPinned(1);
+  };
   const note = notes[type];
-  const label = type === 'execution'
-    ? `${note.title} A single parent order, informed by GEX, Vanna and Charm, splits into child slices across five executors that are all compared with the same VWAP benchmark, using bootstrap confidence intervals and walk-forward evaluation. ${note.disclaimer}`
-    : `${note.title} ${note.detail}`;
+  const label = `${note.title} A single parent order, informed by GEX, Vanna and Charm, splits into child slices across five executors that are all compared with the same VWAP benchmark, using bootstrap confidence intervals and walk-forward evaluation. ${note.disclaimer}`;
   return <figure ref={ref} className={`project-mechanism pm-${type}${visible ? ' is-visible' : ''}`} aria-label={label}>
     <div className="pm-heading"><span>{note.label}</span><strong>{note.title}</strong></div>
-    {type === 'execution'
-      ? <ExecutionCanvas />
-      : <svg viewBox="0 0 1000 200" aria-hidden="true"><Route type={type} /></svg>}
-    <ol>{note.stages.map(stage => <li key={stage}>{stage}</li>)}</ol>
-    <figcaption>{note.detail}{note.disclaimer && <small className="pm-disclaimer">{note.disclaimer}</small>}</figcaption>
+    <ExecutionCanvas pinned={pinned} focus={focus} onStage={setStage} onUnpin={() => setPinned(null)} onPick={pick} />
+    <ol className="pm-stages" aria-label="Stages. Select one to show it.">{note.stages.map((name, i) => <li key={name}>
+      <button type="button" aria-pressed={i === stage} className={i < stage ? 'is-done' : ''} onClick={() => setPinned(stageText[i].at)}><small>{i + 1}</small>{name}</button>
+    </li>)}</ol>
+    <p className="pm-stage-text" aria-live="polite">{stageText[stage].text}</p>
+    <div className="pm-lanes">
+      <span id="pm-lanes-label">Tap a lane, or pick an executor:</span>
+      <div role="group" aria-labelledby="pm-lanes-label">{laneShapes.map((shape, i) => <button type="button" key={shape.name} aria-pressed={focus === i} onClick={() => pick(i)}>
+        <small>{i + 1}</small>{shape.name}
+      </button>)}</div>
+      <p aria-live="polite">{focus === null ? 'Each lane slices the same order differently. Pick one to isolate it.' : <><b>Executor {focus + 1}, {laneShapes[focus].name.toLowerCase()}.</b> {laneShapes[focus].text}</>}</p>
+    </div>
+    <figcaption><small className="pm-disclaimer">{note.disclaimer}</small></figcaption>
   </figure>;
 }

@@ -53,52 +53,6 @@
   margin: 1.25rem 0 1rem;
 }
 
-/* Portfolio and trading: the viewBox scales with width, so circles stay round. */
-.casino-page .project-mechanism svg {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 240px;
-  margin: 1rem 0 .35rem;
-  overflow: visible;
-  fill: var(--pm-accent);
-}
-
-.casino-page .project-mechanism svg path {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-
-.casino-page .project-mechanism svg .pm-base {
-  stroke: var(--pm-line);
-  stroke-width: 2;
-  opacity: .6;
-}
-
-.casino-page .project-mechanism svg .pm-trace {
-  stroke: var(--pm-accent);
-  stroke-width: 3;
-  filter: drop-shadow(0 0 8px #e0b06999);
-  stroke-dasharray: 1600;
-  stroke-dashoffset: 1600;
-}
-
-.casino-page .project-mechanism.is-visible svg .pm-trace {
-  animation: pm-draw 1.8s cubic-bezier(.18, .64, .3, 1) forwards;
-}
-
-.casino-page .project-mechanism.is-visible svg .pm-trace-late {
-  animation-delay: .3s;
-}
-
-.casino-page .project-mechanism svg circle {
-  stroke: #241a24;
-  stroke-width: 4;
-}
-
 .casino-page .project-mechanism ol {
   position: relative;
   display: grid;
@@ -109,18 +63,53 @@
   margin: 0;
 }
 
-.casino-page .project-mechanism li {
-  padding-top: .65rem;
-  border-top: 1px solid #c4a59780;
+.casino-page .pm-stages button {
+  display: flex;
+  gap: .55rem;
+  align-items: baseline;
+  width: 100%;
+  min-height: 44px;
+  padding: .65rem 0 .3rem;
+  border: 0;
+  border-top: 1px solid #c4a59755;
+  background: none;
+  color: #b9a39c;
+  font: inherit;
   font-size: .69rem;
   letter-spacing: .12em;
   line-height: 1.4;
-  color: #efdbce;
+  text-align: left;
+  cursor: pointer;
+  transition: color .25s, border-color .25s;
 }
 
-.casino-page .project-mechanism li:last-child {
-  color: var(--pm-accent);
-  border-color: var(--pm-accent);
+.casino-page .pm-stages button small { font-size: .62rem; opacity: .7; }
+.casino-page .pm-stages button.is-done { color: #efdbce; border-color: #c4a597aa; }
+.casino-page .pm-stages button[aria-pressed="true"] { color: var(--pm-accent); border-top: 2px solid var(--pm-accent); }
+.casino-page .pm-stages button:hover { color: #fff3e6; }
+.casino-page .pm-stages button:focus-visible { outline: 1px solid var(--pm-accent); outline-offset: 3px; }
+
+.casino-page .project-mechanism .pm-canvas { cursor: pointer; }
+
+.casino-page .pm-lanes { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem 1rem; align-items: center; margin-top: .4rem; padding-top: .9rem; border-top: 1px solid #c4a59733; font-size: .78rem; color: #c7aea7; }
+.casino-page .pm-lanes > div { display: flex; flex-wrap: wrap; gap: .4rem; }
+.casino-page .pm-lanes button { display: inline-flex; gap: .4rem; align-items: baseline; min-height: 36px; padding: .35rem .7rem; border: 1px solid #f1e7d626; background: #f1e7d608; font: inherit; font-size: .76rem; color: #c7aea7; cursor: pointer; transition: color .2s, border-color .2s; }
+.casino-page .pm-lanes button small { font-size: .62rem; opacity: .7; }
+.casino-page .pm-lanes button:hover { color: #fff3e6; border-color: #f1e7d655; }
+.casino-page .pm-lanes button[aria-pressed="true"] { color: var(--pm-accent); border-color: var(--pm-accent); background: #e0b06914; }
+.casino-page .pm-lanes button:focus-visible { outline: 2px solid var(--pm-accent); outline-offset: 3px; }
+.casino-page .pm-lanes p { grid-column: 1 / -1; min-height: 1.6em; }
+.casino-page .pm-lanes p b { color: #f1e3d6; font-weight: 500; }
+
+.casino-page .pm-stage-text {
+  position: relative;
+  min-height: 3.4em;
+  max-width: 720px;
+  margin-top: .9rem;
+  font-family: var(--casino-serif);
+  font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+  line-height: 1.45;
+  color: #f1e3d6;
 }
 
 .casino-page .project-mechanism figcaption {
@@ -138,18 +127,6 @@
   font-size: .72rem;
   font-style: italic;
   color: #b9a39c;
-}
-
-.casino-page .pm-portfolio {
-  background: #36202e;
-}
-
-.casino-page .pm-trading {
-  background: #2c2330;
-}
-
-@keyframes pm-draw {
-  to { stroke-dashoffset: 0; }
 }
 
 @media (max-width: 600px) {
@@ -173,26 +150,19 @@
     margin: 1rem 0 .8rem;
   }
 
-  .casino-page .project-mechanism svg {
-    margin: .7rem 0 .4rem;
-  }
-
-  /* Keep nodes readable when the viewBox scales down. */
-  .casino-page .project-mechanism svg circle {
-    r: 16px;
-    stroke-width: 6;
-  }
-
   .casino-page .project-mechanism ol {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .7rem 1rem;
   }
 
-  .casino-page .project-mechanism li {
-    font-size: .69rem;
+  .casino-page .pm-stages button {
     letter-spacing: .05em;
     overflow-wrap: anywhere;
   }
+
+  .casino-page .pm-stage-text { min-height: 4.4em; }
+  .casino-page .pm-lanes { grid-template-columns: minmax(0, 1fr); }
+  .casino-page .pm-lanes p { min-height: 3.2em; }
 
   .casino-page .project-mechanism figcaption {
     font-size: .75rem;
@@ -200,9 +170,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .casino-page .project-mechanism svg .pm-trace {
-    stroke-dashoffset: 0 !important;
-    animation: none !important;
-    filter: none;
-  }
+  .casino-page .pm-stages button, .casino-page .pm-lanes button { transition: none; }
 }

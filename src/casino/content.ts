@@ -34,7 +34,7 @@ export const projects: Project[] = [
     summary: 'An intraday mean-reversion system with layered signals and explicit risk controls.',
     description: 'A Python trading system for NSE using the Zerodha Kite API. It combines Bollinger bands, RSI, and VWAP with EMA filters, and manages exits with ATR. The project evaluates signals through a walk-forward process and includes order execution and position management. The existing study reports 377 trades and a 63.4% win rate; the repository contains the implementation.',
     skills: ['Python', 'Signals', 'Backtesting', 'Zerodha Kite', 'Risk controls'],
-    facts: [{ value: '377', label: 'Trades in the study' }, { value: '3', label: 'Stacked signals' }, { value: 'ATR', label: 'Exit framework' }],
+    facts: [{ value: '377', label: 'Trades in the study' }, { value: '3', label: 'Entry signals, checked in order' }, { value: 'ATR', label: 'Exit framework' }],
     link: 'https://github.com/Goodest-ai/Intraday-Trading-Bot',
   },
   {

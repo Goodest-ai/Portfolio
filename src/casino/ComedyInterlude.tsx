@@ -4,7 +4,7 @@ import './comedy-interlude.css';
 const conversationTopics = {
   chess: {
     label: 'Chess',
-    note: 'Interesting positions, patient decisions, and games that were supposed to be quick.',
+    note: 'Patience, calculation, and the occasional elegant plan that the other person rudely refuses to cooperate with.',
     lines: [
       { setup: 'I’m thinking three moves ahead.', reply: 'One brilliant tactic. One devastating follow-up. One completely unrelated plan for dinner.' },
       { setup: 'I respect the chess clock.', reply: 'Finally, a device that can say “you’re overthinking this” with supporting evidence.' },
@@ -14,7 +14,7 @@ const conversationTopics = {
   },
   poker: {
     label: 'Poker',
-    note: 'People, probabilities, and decisions with incomplete information. Good company helps, too.',
+    note: 'A good mix of probabilities, people, and decisions where you don’t get to know everything first.',
     lines: [
       { setup: 'My poker face deserves its own lighting budget.', reply: 'Very mysterious. Completely undone by the arrival of garlic bread.' },
       { setup: 'A group chat is basically a poker table.', reply: 'Everyone’s waiting for someone else to reveal their actual plans.' },
@@ -24,7 +24,7 @@ const conversationTopics = {
   },
   jokes: {
     label: 'Bad jokes',
-    note: 'Friends, parties, sitcom humor, and the occasional pun nobody asked for.',
+    note: 'My kind of sitcom energy: Brooklyn Nine-Nine, How I Met Your Mother, and Modern Family. A room-wide sigh at my dad joke still counts as audience participation.',
     lines: [
       { setup: 'Why did the research notebook get invited back?', reply: 'It brought a lot to the table. Mostly tables.' },
       { setup: 'I tried to explain risk management at a party.', reply: 'The conversation diversified immediately.' },
@@ -45,10 +45,10 @@ export default function ComedyInterlude() {
   const nextLine = () => setLineIndices((previous) => ({ ...previous, [topic]: (previous[topic] + 1) % selected.lines.length }));
 
   return (
-    <section className="comedy-interlude" aria-labelledby="comedy-interlude-title">
+    <section className="comedy-interlude" id="about" aria-labelledby="comedy-interlude-title">
       <div className="comedy-interlude-inner">
         <div className="comedy-interlude-intro">
-          <p className="comedy-interlude-eyebrow">BEFORE WE TALK ABOUT THE WEATHER</p>
+          <p className="comedy-interlude-eyebrow">02 / PERSONAL FOOTNOTES</p>
           <h2 id="comedy-interlude-title">Good conversation.<br />{' '}<em>Questionable<br />{' '}punchlines.</em></h2>
           <p className="comedy-interlude-description">Pick a topic. I’ll supply the confidence.<br />{' '}Laughing is encouraged. Written feedback is brave.</p>
           <span className="comedy-interlude-margin-note" aria-hidden="true">a brief intermission<span>↗</span></span>

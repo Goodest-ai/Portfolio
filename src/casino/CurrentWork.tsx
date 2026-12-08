@@ -90,11 +90,11 @@ export default function CurrentWork() {
         <div className="current-work-entries" aria-busy={loading || state.refreshing}>
           {loading ? <div className="current-work-loading" aria-hidden="true">{[1, 2, 3].map((index) => <div className="current-work-placeholder" key={index}><span>0{index}</span><div><i /><i /></div><i /></div>)}</div>
             : hasRows ? state.repositories.map((repository, index) => (
-              <a className="current-work-entry" href={repository.url} key={repository.id} target="_blank" rel="noopener noreferrer" aria-label={`View ${repository.name} on GitHub`}>
+              <a className="current-work-entry" href={repository.url} key={repository.id} target="_blank" rel="noopener noreferrer">
                 <span className="current-work-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                 <div className="current-work-project"><h3>{repository.name}</h3>{repository.description && <p>{repository.description}</p>}</div>
                 <div className="current-work-metadata"><span>{repository.language ?? 'Language not listed'}</span><time dateTime={repository.pushedAt}><span>LAST PUSH</span>{formatPushDate(repository.pushedAt)}</time></div>
-                <span className="current-work-source"><span>SOURCE</span><Arrow /></span>
+                <span className="current-work-source"><span>SOURCE<span className="wl-sr"> on GitHub</span></span><Arrow /></span>
               </a>
             )) : <div className="current-work-empty"><span aria-hidden="true">↗</span><p>{unavailable ? 'The work is still there.' : 'Nothing to list just yet.'}<small>{unavailable ? 'Open the public profile to explore it directly.' : 'The public profile is the place to check back.'}</small></p><a href={`${GITHUB_PROFILE_URL}?tab=repositories`} target="_blank" rel="noopener noreferrer">Browse GitHub<Arrow /></a></div>}
         </div>
