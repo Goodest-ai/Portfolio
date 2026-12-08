@@ -6,7 +6,7 @@
 .project-dialog-top{display:flex;justify-content:space-between;gap:25px;padding:0 60px 21px 0;border-bottom:1px solid var(--lp-night-rule);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--lp-night-muted)}
 .project-dialog-suit{display:block;font-size:27px;color:var(--lp-pencil-light);margin-top:27px}
 .project-dialog-category{font-size:11px;letter-spacing:.13em;text-transform:uppercase;margin:19px 0 12px;color:var(--lp-night-muted)}
-.project-dialog h2{font-family:var(--lp-serif);font-size:clamp(42px,5.6vw,70px);font-weight:500;letter-spacing:-.02em;line-height:1;margin:0 0 23px;max-width:640px}
+.project-dialog h2{font-family:var(--lp-serif);font-size:clamp(42px,5.6vw,70px);font-weight:600;color:var(--lp-head);letter-spacing:-.02em;line-height:1;margin:0 0 23px;max-width:640px}
 .project-dialog-summary{font-size:20px;line-height:1.55;color:var(--lp-night-soft);max-width:570px}
 .project-dialog-facts{display:grid;grid-template-columns:repeat(3,1fr);margin:30px 0;border-block:1px solid var(--lp-night-rule);padding:25px 0;gap:20px}
 .project-dialog-facts strong{display:block;font-family:var(--lp-serif);font-size:36px;font-weight:500;letter-spacing:-.02em;line-height:1.1}.project-dialog-facts span{display:block;font-size:11px;margin-top:9px;line-height:1.6;color:var(--lp-night-muted)}

@@ -296,3 +296,11 @@ html:has(.casino-page) { scroll-padding-top: 84px; }
   .casino-page .cp-text-link:hover svg, .casino-page .cp-text-link:focus-visible svg, .casino-page .cp-story-repo:hover svg, .casino-page .cp-story-repo:focus-visible svg, .casino-page .cp-email:hover svg, .casino-page .cp-email:focus-visible svg, .casino-page .cp-navigation a:hover svg, .casino-page .cp-navigation a:focus-visible svg, .casino-page .cp-nav-contact:hover svg { transform: none; }
   .casino-page .cp-study-fallback-mark { transform: none; }
 }
+
+/* Big type, everywhere on the page: the brightest ivory at semibold, with its key phrase in bold, brighter amber
+   that carries a faint lamp glow. One rule, so every heading has the same contrast against the night. Sits last
+   so it wins over each section's own heading colour and weight. */
+.casino-page :is(.ah-copy h1, .ah-copy h2, .cp-section-heading h2, .cp-story-heading h3, .cp-strategy-copy h2, .current-work h2, .cp-intro h2, .comedy-interlude h2, .cp-contact h2, .wl-deck-heading p, .pm-heading strong, .cp-study-fallback h1) { color: var(--lp-head); font-weight: 600; }
+.casino-page :is(.ah-copy h1, .ah-copy h2, .cp-section-heading h2, .cp-strategy-copy h2, .current-work h2, .cp-intro h2, .comedy-interlude h2, .cp-contact h2, .wl-deck-heading p) em { color: var(--lp-head-em); font-weight: 700; text-shadow: 0 0 42px #e2a24a38; }
+.casino-page .cp-story-facts strong { color: var(--lp-head); }
+.casino-page .cp-story-facts > div:first-child strong { color: var(--lp-head-em); }
