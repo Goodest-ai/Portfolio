@@ -105,29 +105,68 @@ export function indicators(bars: Bar[]): Indicators {
 }
 
 type Signal = { id: SignalId; side: 'long' | 'short' } | null;
+/** One signal's verdict on one bar, with the reason in plain words. */
+export type Verdict = { id: SignalId; side: 'long' | 'short' | null; note: string };
 
-function check(id: SignalId, bars: Bar[], ind: Indicators, i: number, start: number): Signal {
+const whole = (value: number) => Math.round(value);
+/** The first condition that failed, in the order the rule lists them, or null if every one passed. */
+const firstFailure = (checks: Array<[boolean, string]>) => checks.find(([ok]) => !ok)?.[1] ?? null;
+
+/**
+ * Each entry rule, with its reason. The trades come from this same function (through check below),
+ * so the decision log can never disagree with what the bot actually did.
+ */
+export function explain(id: SignalId, bars: Bar[], ind: Indicators, i: number, start: number): Verdict {
   const b = bars[i], rsi = ind.rsi[i], up = b.close > b.open, down = b.close < b.open;
   if (id === 'bb') {
     const c = config.bbBounce, past = i - c.slopeBars >= start ? ind.ema50[i - c.slopeBars] : ind.ema50[i];
     const volume = b.volume > c.volume * ind.volumeAvg[i];
-    if (b.low <= ind.bbLower[i] && b.close > ind.bbLower[i] && rsi < c.rsiLong && ind.ema50[i] >= past * (1 - c.slopeThreshold) && volume && up) return { id, side: 'long' };
-    if (b.high >= ind.bbUpper[i] && b.close < ind.bbUpper[i] && rsi > c.rsiShort && ind.ema50[i] <= past * (1 + c.slopeThreshold) && volume && down) return { id, side: 'short' };
-    return null;
+    let missed = '';
+    if (b.low <= ind.bbLower[i]) {
+      const fail = firstFailure([[b.close > ind.bbLower[i], 'it closed below the band'], [rsi < c.rsiLong, `RSI ${whole(rsi)} is not under ${c.rsiLong}`], [ind.ema50[i] >= past * (1 - c.slopeThreshold), 'EMA 50 is falling too fast'], [volume, 'volume is too thin'], [up, 'the candle is not green']]);
+      if (!fail) return { id, side: 'long', note: `touched the lower band and closed back inside, RSI ${whole(rsi)}` };
+      missed = `touched the lower band, but ${fail}`;
+    }
+    if (b.high >= ind.bbUpper[i]) {
+      const fail = firstFailure([[b.close < ind.bbUpper[i], 'it closed above the band'], [rsi > c.rsiShort, `RSI ${whole(rsi)} is not over ${c.rsiShort}`], [ind.ema50[i] <= past * (1 + c.slopeThreshold), 'EMA 50 is rising too fast'], [volume, 'volume is too thin'], [down, 'the candle is not red']]);
+      if (!fail) return { id, side: 'short', note: `touched the upper band and closed back inside, RSI ${whole(rsi)}` };
+      missed = `touched the upper band, but ${fail}`;
+    }
+    return { id, side: null, note: missed || 'price stayed inside the band' };
   }
   if (id === 'rsi') {
     const c = config.rsiReversal;
-    if (i - c.lookback < start) return null;
+    if (i - c.lookback < start) return { id, side: null, note: 'not enough history yet' };
     const recent = ind.rsi.slice(i - c.lookback, i);
     const volume = b.volume > c.volume * ind.volumeAvg[i];
-    if (Math.min(...recent) < c.oversold && rsi > c.oversold && up && volume) return { id, side: 'long' };
-    if (Math.max(...recent) > c.overbought && rsi < c.overbought && down && volume) return { id, side: 'short' };
-    return null;
+    let missed = '';
+    if (Math.min(...recent) < c.oversold) {
+      const fail = firstFailure([[rsi > c.oversold, `it has not turned back up yet (${whole(rsi)})`], [up, 'the candle is not green'], [volume, 'volume is too thin']]);
+      if (!fail) return { id, side: 'long', note: `RSI dipped under ${c.oversold} and turned back up to ${whole(rsi)}` };
+      missed = `RSI dipped under ${c.oversold}, but ${fail}`;
+    }
+    if (Math.max(...recent) > c.overbought) {
+      const fail = firstFailure([[rsi < c.overbought, `it has not turned back down yet (${whole(rsi)})`], [down, 'the candle is not red'], [volume, 'volume is too thin']]);
+      if (!fail) return { id, side: 'short', note: `RSI went over ${c.overbought} and turned back down to ${whole(rsi)}` };
+      missed = `RSI went over ${c.overbought}, but ${fail}`;
+    }
+    return { id, side: null, note: missed || `RSI stayed between ${c.oversold} and ${c.overbought} (${whole(rsi)})` };
   }
   const c = config.vwapEma, volume = b.volume > c.volume * ind.volumeAvg[i];
-  if (b.close < ind.vwap[i] && b.close < ind.ema20[i] && rsi < c.rsiLongMax && up && volume) return { id, side: 'long' };
-  if (b.close > ind.vwap[i] && b.close > ind.ema20[i] && rsi > c.rsiShortMin && down && volume) return { id, side: 'short' };
-  return null;
+  if (b.close < ind.vwap[i] && b.close < ind.ema20[i]) {
+    const fail = firstFailure([[rsi < c.rsiLongMax, `RSI ${whole(rsi)} is not under ${c.rsiLongMax}`], [up, 'the candle is not green'], [volume, 'volume is too thin']]);
+    return fail ? { id, side: null, note: `stretched below VWAP and EMA 20, but ${fail}` } : { id, side: 'long', note: `stretched below VWAP and EMA 20 with RSI ${whole(rsi)}, and turning up` };
+  }
+  if (b.close > ind.vwap[i] && b.close > ind.ema20[i]) {
+    const fail = firstFailure([[rsi > c.rsiShortMin, `RSI ${whole(rsi)} is not over ${c.rsiShortMin}`], [down, 'the candle is not red'], [volume, 'volume is too thin']]);
+    return fail ? { id, side: null, note: `stretched above VWAP and EMA 20, but ${fail}` } : { id, side: 'short', note: `stretched above VWAP and EMA 20 with RSI ${whole(rsi)}, and turning down` };
+  }
+  return { id, side: null, note: 'price sits between VWAP and EMA 20' };
+}
+
+function check(id: SignalId, bars: Bar[], ind: Indicators, i: number, start: number): Signal {
+  const verdict = explain(id, bars, ind, i, start);
+  return verdict.side ? { id, side: verdict.side } : null;
 }
 
 /** The bot's loop: one position at a time, signals in priority order, ATR exits. */

@@ -170,3 +170,28 @@
 .casino-page .wl-copy { align-self: flex-start; min-height: 40px; margin-top: .4rem; padding: .4rem .9rem; border: 1px solid #ede4d144; border-radius: 999px; background: none; font: inherit; font-size: 12px; letter-spacing: .04em; color: #ede4d1; cursor: pointer; transition: border-color .2s, background .2s; }
 .casino-page .wl-copy:hover { border-color: #ede4d1aa; background: #ede4d110; }
 .casino-page .wl-copy:focus-visible { outline: 2px solid #e2a24a; outline-offset: 3px; }
+
+/* Signal lab: the decision log. The bot's reasoning for every bar in view, newest at the bottom while playing. */
+.casino-page .wl-log { padding-top: 1rem; border-top: 1px solid var(--wl-rule); }
+.casino-page .wl-log-head { display: flex; justify-content: space-between; gap: 1.5rem; margin-bottom: .7rem; font-size: 13px; color: var(--wl-muted); }
+.casino-page .wl-log-head span:first-child { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--lp-lamp); }
+/* Scoped under .project-mechanism so it beats that component's four-column `ol` grid. */
+.casino-page .project-mechanism .wl-log ol { display: block; position: relative; max-height: 236px; overflow-y: auto; margin: 0; padding: 0 .4rem 0 0; list-style: none; scrollbar-width: thin; scrollbar-color: #ede4d133 transparent; scroll-behavior: smooth; -webkit-mask-image: linear-gradient(#0000, #000 18px, #000 calc(100% - 18px), #0000); mask-image: linear-gradient(#0000, #000 18px, #000 calc(100% - 18px), #0000); }
+.casino-page .wl-log ol:focus-visible { outline: 2px solid var(--lp-lamp); outline-offset: 4px; }
+.casino-page .wl-log-row { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); gap: 1rem; padding: .42rem 0 .42rem .7rem; border-left: 2px solid transparent; }
+.casino-page .wl-log-row time { font: 12px/1.6 'Courier New', monospace; color: #a9a69c; }
+.casino-page .wl-log-row p { font-size: 14px; line-height: 1.5; color: #a9a69c; }
+.casino-page .wl-log-row.is-day { margin-top: .5rem; padding-top: .6rem; border-top: 1px solid var(--wl-rule); }
+.casino-page .wl-log-row.is-day time, .casino-page .wl-log-row.is-day p { color: #cfc7b8; }
+.casino-page .wl-log-row.is-entry { border-left-color: var(--wl-signal, #e2a24a); background: #ede4d10a; }
+.casino-page .wl-log-row.is-entry p { color: #ede4d1; }
+.casino-page .wl-log-row.is-entry time { color: var(--wl-signal, #e2a24a); }
+.casino-page .wl-log-row.is-exit p { color: #e2a24a; }
+.casino-page .wl-log-row.is-hold p { color: #cfc7b8; }
+.casino-page .wl-log-row.is-current { background: #e2a24a14; }
+
+/* Signal lab: "New market" re-deal. The canvas carries the dots; the drawn chart waits underneath, then fades back in. */
+.casino-page .wl-redeal { position: absolute; inset: 0 auto auto 0; z-index: 2; pointer-events: none; }
+.casino-page .wl-chart svg > * { transition: opacity .35s ease-out; }
+.casino-page .wl-chart.is-redealing svg > * { opacity: 0; transition: none; }
+@media (prefers-reduced-motion: reduce) { .casino-page .wl-log ol { scroll-behavior: auto; } }

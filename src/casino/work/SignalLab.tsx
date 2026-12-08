@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { backtest, config, indicators, signalOrder, syntheticBars, warmup, type SignalId, type Trade } from './signals';
+import { decisionLog } from './decisionLog';
+import { redeal, type Candle } from './redeal';
 
 const signalInfo: Record<SignalId, { name: string; rule: string; colour: string }> = {
   bb: { name: 'Bollinger bounce', rule: 'Price pierces the 20-bar, 2σ band and closes back inside, with RSI and a calm EMA 50 agreeing.', colour: '#e2a24a' },
@@ -13,9 +15,9 @@ const price = (value: number) => value.toLocaleString('en-IN', { minimumFraction
 function simulate(seed: number, view: number, enabled: Set<SignalId>) {
   const bars = syntheticBars(seed, DAYS);
   const ind = indicators(bars);
-  const first = bars.length - view;
-  const trades = backtest(bars, ind, enabled, warmup(ind)).filter(trade => trade.entry >= first);
-  return { bars, ind, first, trades };
+  const first = bars.length - view, start = warmup(ind);
+  const all = backtest(bars, ind, enabled, start);
+  return { bars, ind, first, start, all, trades: all.filter(trade => trade.entry >= first) };
 }
 
 /** Quiet stretches are skipped so there is something to look at. */
@@ -42,10 +44,26 @@ export default function SignalLab() {
     return () => observer.disconnect();
   }, []);
 
-  const { bars, ind, first, trades } = useMemo(() => simulate(seed, view, enabled), [seed, view, enabled]);
+  const { bars, ind, first, start, all, trades } = useMemo(() => simulate(seed, view, enabled), [seed, view, enabled]);
   const end = cursor ?? bars.length - 1;
   const live = trades.filter(trade => trade.entry <= end);
   const selected = live.find(trade => trade.entry === picked) ?? live[live.length - 1] ?? null;
+  const log = useMemo(() => decisionLog(bars, ind, all, enabled, first, start, end), [bars, ind, all, enabled, first, start, end]);
+  const logBox = useRef<HTMLOListElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [redealing, setRedealing] = useState(false);
+  // The candles on screen now, and the ones to break apart when a new market is dealt.
+  const latest = useRef<Candle[]>([]);
+  const outgoing = useRef<Candle[] | null>(null);
+
+  // Follow the newest line while playing; otherwise keep the selected entry's reasoning in view.
+  useEffect(() => {
+    const list = logBox.current;
+    if (!list) return;
+    if (cursor !== null) { list.scrollTop = list.scrollHeight; return; }
+    const row = selected && list.querySelector<HTMLElement>(`[data-entry="${selected.entry}"]`);
+    if (row) list.scrollTop = row.offsetTop - list.clientHeight / 3;
+  }, [log, cursor, selected]);
 
   useEffect(() => {
     if (cursor === null) return;
@@ -76,6 +94,18 @@ export default function SignalLab() {
   const line = (series: number[]) => series.slice(first).map((v, i) => `${i ? 'L' : 'M'}${x(first + i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
   const lowerBack = shown.map((_, i) => bars.length - 1 - i).map(k => `L${x(k).toFixed(1)} ${y(ind.bbLower[k]).toFixed(1)}`).join(' ');
   const band = `${line(ind.bbUpper)} ${lowerBack}Z`;
+  const candles: Candle[] = shown.map((b, i) => ({ x: x(first + i), hi: y(b.high), lo: y(b.low), top: y(Math.max(b.open, b.close)), bottom: y(Math.min(b.open, b.close)), up: b.close >= b.open }));
+
+  // Runs after every render, before the re-deal effect below, so it always holds the candles on screen.
+  useLayoutEffect(() => { latest.current = candles; });
+  // A new market: the old candles break into dots and settle into the new ones. Reduced motion swaps them.
+  useLayoutEffect(() => {
+    const from = outgoing.current, node = canvas.current;
+    outgoing.current = null;
+    if (!from || !node || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setRedealing(true);
+    return redeal(node, from, latest.current, width, H, () => setRedealing(false));
+  }, [seed, width, H]);
 
   const toggle = (id: SignalId) => {
     setPicked(null);
@@ -86,7 +116,7 @@ export default function SignalLab() {
       return next;
     });
   };
-  const reroll = () => { setPicked(null); setCursor(null); setSeed(current => nextSeed(current, view)); };
+  const reroll = () => { outgoing.current = latest.current; setPicked(null); setCursor(null); setSeed(current => nextSeed(current, view)); };
   const reasons = trades.reduce<Record<string, number>>((all, t) => ({ ...all, [t.reason]: (all[t.reason] ?? 0) + 1 }), {});
   const describe = (t: Trade) => `${t.side === 'long' ? 'Long' : 'Short'}, ${signalInfo[t.signal].name}, ${minuteLabel(bars[t.entry].minute)} on day ${dayOf(t.entry)}. Exit: ${t.reason.toLowerCase()}.`;
 
@@ -103,7 +133,8 @@ export default function SignalLab() {
         <button type="button" className="wl-reroll" onClick={reroll}>New market <span aria-hidden="true">↻</span></button>
       </div>
     </div>
-    <div className="wl-chart" ref={box}>
+    <div className={`wl-chart${redealing ? ' is-redealing' : ''}`} ref={box}>
+      <canvas ref={canvas} className="wl-redeal" style={{ width, height: H }} aria-hidden="true" />
       <svg width={width} height={H} role="group" aria-label={`Synthetic hourly candles with ${trades.length} entries. Select an entry to see its stop, target and exit.`}>
         <path className="wl-band" d={band} />
         <path className="wl-ema" d={line(ind.ema20)} />
@@ -154,6 +185,16 @@ export default function SignalLab() {
         </dl>
       </> : <p className="wl-trade"><b>No entries in this stretch.</b><span>Switch a signal back on, or try a new market.</span></p>}
       <p className="wl-tally">{cursor !== null ? `Playing: ${live.length} of ${trades.length} entries so far.` : <>{trades.length} {trades.length === 1 ? 'entry' : 'entries'} in view{trades.length ? ': ' + Object.entries(reasons).map(([reason, count]) => `${count} ${reason.toLowerCase()}`).join(', ') : ''}.</>}</p>
+    </div>
+    <div className="wl-log">
+      <p className="wl-log-head"><span>Decision log</span><span>{cursor !== null ? 'Live, bar by bar.' : 'What the rules saw on every bar in view. Select an entry to jump to it.'}</span></p>
+      <ol ref={logBox} tabIndex={0} aria-label="The bot’s decision on each bar, in order">
+        {log.map(row => <li key={`${row.kind}${row.bar}`} data-entry={row.kind === 'entry' ? row.bar : undefined}
+          className={`wl-log-row is-${row.kind}${row.trade !== undefined && row.trade === selected?.entry ? ' is-current' : ''}`}
+          style={row.signal ? { '--wl-signal': signalInfo[row.signal].colour } as React.CSSProperties : undefined}>
+          <time>{row.kind === 'day' ? `Day ${row.day}` : row.time}</time><p>{row.text}</p>
+        </li>)}
+      </ol>
     </div>
     <figcaption>
       The bot checks the signals in this order and takes the first that fires, one position at a time, between 10:15 and 14:00.
