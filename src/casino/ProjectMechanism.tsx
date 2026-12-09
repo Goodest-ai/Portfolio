@@ -6,10 +6,10 @@ type Mechanism = 'execution';
 
 const notes: Record<Mechanism, { label: string; title: string; stages: string[]; disclaimer: string }> = {
   execution: {
-    label: '01 / ORDER ROUTE',
+    label: '03 / ORDER ROUTE',
     title: 'One parent order. Several possible paths.',
-    stages: ['PARENT ORDER', 'GEX / VANNA / CHARM', 'FIVE EXECUTORS', 'VWAP COMPARISON'],
-    disclaimer: 'Schedules are drawn for illustration. They are not study data.',
+    stages: ['ONE BIG ORDER', 'READ THE DEALERS', 'FIVE WAYS TO SLICE', 'SCORE AGAINST VWAP'],
+    disclaimer: 'The five slicing shapes and their schedules are drawn for illustration. They are not the study’s executors or data.',
   },
 };
 
@@ -58,54 +58,98 @@ function buildSlices(blockShare: number): Slice[] {
   });
 }
 
+/** Example slicing shapes, one per lane. They describe the drawing, not the study's executors. */
+const laneShapes = [
+  { name: 'Even', short: 'same size, evenly spaced' },
+  { name: 'Front-loaded', short: 'big early, smaller later' },
+  { name: 'Back-loaded', short: 'small early, bigger later' },
+  { name: 'Hump', short: 'peaks mid-window' },
+  { name: 'Irregular', short: 'reacts to conditions' },
+];
+
+/*
+ * One layout for drawing, sizing and hit-testing. Read left to right: the slicing shape's name,
+ * its trades along the trading window, then an arrow into the VWAP column where it is scored.
+ */
+function layout(W: number, wide: boolean) {
+  const gutter = wide ? 132 : 0;
+  const column = wide ? 84 : 50;
+  const strip = wide ? 20 : 14;
+  const pitch = wide ? 52 : 50;
+  const lanesTop = wide ? 58 : 64;
+  const axisY = lanesTop + pitch * laneWeights.length + 4;
+  return {
+    gutter, column, strip, pitch, lanesTop, axisY,
+    trackEnd: W - column - (wide ? 22 : 10),
+    H: axisY + (wide ? 34 : 30),
+    laneY: (lane: number) => lanesTop + pitch * (lane + .5),
+  };
+}
+
 function drawExecution(ctx: CanvasRenderingContext2D, W: number, H: number, wide: boolean, p: number, focus: number | null) {
   const dim = (lane: number) => focus === null || lane === focus ? 1 : .22;
   const blockShare = wide ? .36 : .42;
   const slices = buildSlices(blockShare);
-  const gutter = wide ? 96 : 0;
-  const lineX = W - 2;
-  const trackLength = lineX - gutter;
+  const { gutter, column, strip, axisY, trackEnd, laneY } = layout(W, wide);
+  const trackLength = trackEnd - gutter;
   const blockWidth = trackLength * blockShare;
-  const strip = wide ? 20 : 14;
-  const pitch = wide ? 46 : 44;
-  const lanesTop = wide ? 54 : 52;
-  const laneY = (lane: number) => lanesTop + pitch * (lane + .5);
   const center = laneY(2);
   const blockTop = center - strip * 2.5;
-  const fontSize = wide ? 12 : 11;
-  const font = (weight = 500) => `${weight} ${fontSize}px "DM Sans", Arial, sans-serif`;
+  const font = (weight = 500, px = wide ? 12 : 11) => `${weight} ${px}px "DM Sans", Arial, sans-serif`;
+  const colX = W - column;
 
   ctx.clearRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
 
-  // Lanes and the shared benchmark.
+  // Lanes: a faint track, and the slicing shape named beside it in plain words.
   const fan = ease(.2, .36, p);
   const labelAlpha = ease(.24, .38, p);
   ctx.lineWidth = 1;
   laneWeights.forEach((_, lane) => {
     const y = laneY(lane);
-    ctx.strokeStyle = `rgba(${CHROME},${.2 * fan})`;
-    ctx.beginPath(); ctx.moveTo(gutter, y + .5); ctx.lineTo(lineX, y + .5); ctx.stroke();
-    ctx.fillStyle = lane === focus ? `rgba(${AMBER},${labelAlpha})` : `rgba(${CHROME},${labelAlpha * (focus === null ? 1 : .45)})`;
-    ctx.font = font();
+    const alpha = labelAlpha * (focus === null || lane === focus ? 1 : .4);
+    ctx.strokeStyle = `rgba(${CHROME},${.18 * fan})`;
+    ctx.beginPath(); ctx.moveTo(gutter, y + .5); ctx.lineTo(trackEnd, y + .5); ctx.stroke();
     ctx.textAlign = 'left';
-    if (wide) ctx.fillText(`EXECUTOR ${lane + 1}`, 0, y + 4);
-    else ctx.fillText(`EXECUTOR ${lane + 1}`, 0, y - strip / 2 - 4);
+    ctx.fillStyle = lane === focus ? `rgba(${AMBER},${alpha})` : `rgba(${IVORY},${alpha})`;
+    ctx.font = font(600, wide ? 15 : 12);
+    ctx.fillText(laneShapes[lane].name, 0, wide ? y + 5 : y - strip / 2 - 6);
   });
 
-  const benchmark = lerp(.35, 1, ease(.7, .95, p));
-  ctx.strokeStyle = `rgba(${IVORY},${benchmark})`;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(lineX, 26); ctx.lineTo(lineX, laneY(4) + strip); ctx.stroke();
-  ctx.fillStyle = `rgba(${IVORY},${lerp(.6, 1, benchmark)})`;
-  ctx.font = font(600);
-  ctx.textAlign = 'right';
-  ctx.fillText(wide ? 'VWAP BENCHMARK' : 'VWAP', lineX, 17);
+  // Time runs left to right: one arrow, one word.
+  if (fan > 0) {
+    ctx.strokeStyle = `rgba(${CHROME},${.5 * fan})`;
+    ctx.beginPath(); ctx.moveTo(gutter, axisY + .5); ctx.lineTo(trackEnd, axisY + .5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(trackEnd - 6, axisY - 4); ctx.lineTo(trackEnd, axisY + .5); ctx.lineTo(trackEnd - 6, axisY + 5); ctx.stroke();
+    ctx.font = font(500, 11);
+    ctx.fillStyle = `rgba(${CHROME},${fan})`;
+    ctx.textAlign = 'right'; ctx.fillText('TIME', trackEnd, axisY + 19);
+  }
 
-  // Dealer-flow inputs feeding the slicing decision.
+  // Every lane is scored against the same yardstick: an arrow from each lane into the VWAP column.
+  const judged = ease(.66, .9, p);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = `rgba(${IVORY},${lerp(.5, 1, judged)})`;
+  ctx.font = font(600, wide ? 14 : 12);
+  ctx.fillText('VWAP', colX + (wide ? 14 : 8), 16);
+  ctx.strokeStyle = `rgba(${IVORY},${lerp(.25, .9, judged)})`;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(colX + .5, wide ? 4 : 2); ctx.lineTo(colX + .5, laneY(4) + strip); ctx.stroke();
+  if (judged > 0) {
+    ctx.lineWidth = 1;
+    laneWeights.forEach((_, lane) => {
+      const y = laneY(lane) + .5;
+      ctx.strokeStyle = `rgba(${IVORY},${judged * dim(lane) * .85})`;
+      const from = trackEnd + 4, to = lerp(from, colX - 3, judged);
+      ctx.beginPath(); ctx.moveTo(from, y); ctx.lineTo(to, y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(to - 5, y - 4); ctx.lineTo(to, y); ctx.lineTo(to - 5, y + 4); ctx.stroke();
+    });
+  }
+
+  // Dealer positioning, read before slicing: it decides how the order is cut.
   ctx.font = font(600);
   ctx.textAlign = 'center';
-  const chipAlpha = lerp(.4, 1, ease(.02, .14, p));
+  const chipAlpha = lerp(.55, 1, ease(.02, .14, p));
   const feed = ease(.06, .2, p);
   const feedAlpha = 1 - ease(.26, .36, p);
   let chipX = gutter;
@@ -129,12 +173,11 @@ function drawExecution(ctx: CanvasRenderingContext2D, W: number, H: number, wide
     ctx.fillText(name, midX, 16);
     chipX += chipWidth + chipGap;
   });
-  if (wide) {
-    ctx.textAlign = 'left';
-    ctx.font = font();
-    ctx.fillStyle = `rgba(${CHROME},${ease(.3, .42, p)})`;
-    ctx.fillText('inform the slicing', chipX + 4, 16);
-  }
+  ctx.textAlign = 'left';
+  ctx.font = font(500, wide ? 12 : 11);
+  ctx.fillStyle = `rgba(${AMBER},${.95})`;
+  const lead = '→ how to slice';
+  if (chipX + 4 + ctx.measureText(lead).width < colX - 8) ctx.fillText(lead, chipX + 4, 16);
 
   // The parent order, then its slices.
   if (p <= .2) {
@@ -160,45 +203,28 @@ function drawExecution(ctx: CanvasRenderingContext2D, W: number, H: number, wide
       ctx.fillRect(x, y, Math.max(1, slice.width * trackLength - cut), strip - (fan > 0 ? fan : 0));
     });
   }
-
-  // End state.
-  const footerAlpha = ease(.86, .98, p);
-  if (footerAlpha > 0) {
-    ctx.fillStyle = `rgba(${CHROME},${footerAlpha})`;
-    ctx.font = font();
-    ctx.textAlign = 'right';
-    ctx.fillText('BOOTSTRAP CIs / WALK-FORWARD', lineX, H - 4);
-  }
 }
 
-/** Example slicing shapes, one per lane. They describe the drawing, not the study's executors. */
-const laneShapes = [
-  { name: 'Even', text: 'Equal slices spread across the whole window.' },
-  { name: 'Front-loaded', text: 'Large slices early, tapering off later.' },
-  { name: 'Back-loaded', text: 'Starts small and leaves the bigger slices for later.' },
-  { name: 'Hump', text: 'Builds up to the middle of the window, then eases off.' },
-  { name: 'Irregular', text: 'Uneven sizes, the way a schedule looks when it reacts to conditions.' },
-];
-const laneAt = (y: number, wide: boolean) => {
-  const top = wide ? 54 : 52, pitch = wide ? 46 : 44;
-  const lane = Math.floor((y - top) / pitch);
+const laneAt = (y: number, W: number, wide: boolean) => {
+  const { lanesTop, pitch } = layout(W, wide);
+  const lane = Math.floor((y - lanesTop) / pitch);
   return lane >= 0 && lane < laneWeights.length ? lane : null;
 };
 
 /** What each stage of the drawing means, and the drawing progress that shows it best. */
 const stageText = [
-  { at: .1, text: <>One large <Term k="parent order" /> arrives. Sent all at once, it would push the price against itself.</> },
-  { at: .25, text: <>Before slicing, the engine reads dealer positioning: <Term k="GEX" />, <Term k="Vanna" /> and <Term k="Charm" />.</> },
-  { at: .62, text: <>Five executors each cut the same order into smaller child trades, in their own pattern.</> },
-  { at: 1, text: <>Every executor is scored against the same <Term k="VWAP" /> benchmark, with <Term k="bootstrap CI">confidence intervals</Term> and <Term k="walk-forward" /> testing.</> },
+  { at: .1, text: <>One big <Term k="parent order" />. Sent at once, it moves the price against itself.</> },
+  { at: .25, text: <>First, read the dealers: <Term k="GEX" />, <Term k="Vanna" />, <Term k="Charm" />.</> },
+  { at: .62, text: <>Then slice it into smaller trades, five different ways.</> },
+  { at: 1, text: <>Score each way against <Term k="VWAP" />, with <Term k="bootstrap CI">confidence intervals</Term> and <Term k="walk-forward" /> tests.</> },
 ];
 const stageOf = (p: number) => p < .15 ? 0 : p < .32 ? 1 : p < .72 ? 2 : 3;
 
-type CanvasProps = { pinned: number | null; focus: number | null; onStage: (stage: number) => void; onUnpin: () => void; onPick: (lane: number | null) => void };
+type CanvasProps = { pinned: number | null; focus: number | null; onStage: (stage: number) => void; onUnpin: () => void; onHover: (lane: number | null) => void };
 
-function ExecutionCanvas({ pinned, focus, onStage, onUnpin, onPick }: CanvasProps) {
+function ExecutionCanvas({ pinned, focus, onStage, onUnpin, onHover }: CanvasProps) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const pin = useRef({ value: pinned, focus, at: 0, wide: true, onStage, onUnpin, redraw: () => {} });
+  const pin = useRef({ value: pinned, focus, at: 0, wide: true, W: 0, onStage, onUnpin, redraw: () => {} });
   pin.current.onStage = onStage;
   pin.current.onUnpin = onUnpin;
   useEffect(() => {
@@ -244,9 +270,10 @@ function ExecutionCanvas({ pinned, focus, onStage, onUnpin, onPick }: CanvasProp
       if (!next) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = next;
-      wide = W >= 640;
+      wide = W >= 720;
       pin.current.wide = wide;
-      H = wide ? 54 + 46 * 5 + 40 : 52 + 44 * 5 + 34;
+      pin.current.W = W;
+      H = layout(W, wide).H;
       canvas.style.height = `${H}px`;
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
@@ -289,12 +316,11 @@ function ExecutionCanvas({ pinned, focus, onStage, onUnpin, onPick }: CanvasProp
     };
   }, []);
 
-  // Pointer users can tap a lane directly; keyboard users have the buttons below.
-  const pick = (event: React.MouseEvent<HTMLCanvasElement>) => {
-    const lane = laneAt(event.clientY - event.currentTarget.getBoundingClientRect().top, pin.current.wide);
-    if (lane !== null) onPick(lane);
+  // Pointing at a lane isolates it. Every lane is already named on the drawing, so nothing depends on this.
+  const hover = (event: React.MouseEvent<HTMLCanvasElement>) => {
+    onHover(laneAt(event.clientY - event.currentTarget.getBoundingClientRect().top, pin.current.W, pin.current.wide));
   };
-  return <canvas ref={ref} className="pm-canvas" aria-hidden="true" onClick={pick} />;
+  return <canvas ref={ref} className="pm-canvas" aria-hidden="true" onMouseMove={hover} onMouseLeave={() => onHover(null)} />;
 }
 
 export default function ProjectMechanism() {
@@ -313,28 +339,16 @@ export default function ProjectMechanism() {
   const [stage, setStage] = useState(0);
   const [pinned, setPinned] = useState<number | null>(null);
   const [focus, setFocus] = useState<number | null>(null);
-  const pick = (lane: number | null) => {
-    const next = lane === focus ? null : lane;
-    setFocus(next);
-    // Show the lanes spread out, so the chosen shape is visible.
-    if (next !== null && stage < 2) setPinned(1);
-  };
   const note = notes[type];
-  const label = `${note.title} A single parent order, informed by GEX, Vanna and Charm, splits into child slices across five executors that are all compared with the same VWAP benchmark, using bootstrap confidence intervals and walk-forward evaluation. ${note.disclaimer}`;
+  const shapes = laneShapes.map(shape => `${shape.name} (${shape.short})`).join(', ');
+  const label = `${note.title} One parent order. Dealer positioning (GEX, Vanna and Charm) decides how to slice it. Five example slicing shapes cut it into smaller trades across the trading window: ${shapes}. Each is scored against VWAP, the average traded price, using bootstrap confidence intervals and walk-forward testing. ${note.disclaimer}`;
   return <figure ref={ref} className={`project-mechanism pm-${type}${visible ? ' is-visible' : ''}`} aria-label={label}>
     <div className="pm-heading"><span>{note.label}</span><strong>{note.title}</strong></div>
-    <ExecutionCanvas pinned={pinned} focus={focus} onStage={setStage} onUnpin={() => setPinned(null)} onPick={pick} />
+    <ExecutionCanvas pinned={pinned} focus={focus} onStage={setStage} onUnpin={() => setPinned(null)} onHover={setFocus} />
     <ol className="pm-stages" aria-label="Stages. Select one to show it.">{note.stages.map((name, i) => <li key={name}>
       <button type="button" aria-pressed={i === stage} className={i < stage ? 'is-done' : ''} onClick={() => setPinned(stageText[i].at)}><small>{i + 1}</small>{name}</button>
     </li>)}</ol>
     <p className="pm-stage-text" aria-live="polite">{stageText[stage].text}</p>
-    <div className="pm-lanes">
-      <span id="pm-lanes-label">Tap a lane, or pick an executor:</span>
-      <div role="group" aria-labelledby="pm-lanes-label">{laneShapes.map((shape, i) => <button type="button" key={shape.name} aria-pressed={focus === i} onClick={() => pick(i)}>
-        <small>{i + 1}</small>{shape.name}
-      </button>)}</div>
-      <p aria-live="polite">{focus === null ? 'Each lane slices the same order differently. Pick one to isolate it.' : <><b>Executor {focus + 1}, {laneShapes[focus].name.toLowerCase()}.</b> {laneShapes[focus].text}</>}</p>
-    </div>
     <figcaption><small className="pm-disclaimer">{note.disclaimer}</small></figcaption>
   </figure>;
 }

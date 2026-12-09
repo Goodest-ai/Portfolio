@@ -53,25 +53,6 @@
 .casino-page .wl-levels .wl-s { color: #e58f7c; }
 .casino-page .wl-tally { grid-column: 1 / -1; font-size: .78rem; color: #a9a69c; }
 
-/* Sleeve lab. */
-.casino-page .wl-sleeve-grid { position: relative; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 2rem 3.5rem; }
-.casino-page .wl-hint { font-family: var(--casino-serif); font-style: italic; font-size: 1.2rem; color: #e8cfa6; margin-bottom: .9rem !important; }
-.casino-page .wl-slider { padding: .55rem 0; border-top: 1px solid var(--wl-rule); }
-.casino-page .wl-slider label { display: flex; justify-content: space-between; gap: 1rem; font-size: .8rem; color: var(--wl-muted); }
-.casino-page .wl-slider output { color: var(--wl-paper); font-variant-numeric: tabular-nums; }
-.casino-page .wl-slider input { width: 100%; height: 28px; margin: .1rem 0 0; accent-color: #e2a24a; cursor: pointer; }
-.casino-page .wl-weighting { margin-bottom: 1.3rem; }
-.casino-page .wl-stack { margin-bottom: 1.1rem; }
-.casino-page .wl-stack-label { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; margin-bottom: .4rem; }
-.casino-page .wl-stack-label span { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--wl-paper); }
-.casino-page .wl-stack-label small { font-size: .74rem; color: #a9a69c; }
-.casino-page .wl-stack-bar { display: flex; height: 46px; gap: 2px; }
-.casino-page .wl-stack-bar span { display: flex; align-items: center; justify-content: center; min-width: 0; overflow: hidden; font-size: .8rem; font-weight: 500; color: #161a22; transition: flex-basis .45s cubic-bezier(.2, .7, .3, 1); }
-.casino-page .wl-legend { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin-bottom: 1.2rem; font-size: .76rem; color: var(--wl-muted); }
-.casino-page .wl-legend span { display: flex; align-items: center; gap: .4rem; }
-.casino-page .wl-legend i { width: 10px; height: 10px; }
-.casino-page .wl-scale { padding-top: .9rem; border-top: 1px solid var(--wl-rule); }
-
 /* The project deck, on paper. */
 .casino-page .wl-deck { margin-top: 3.2rem; }
 .casino-page .wl-deck-heading { display: flex; justify-content: space-between; align-items: end; gap: 2rem; }
@@ -105,7 +86,6 @@
   .casino-page .wl-deck-readout { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 800px) {
-  .casino-page .wl-sleeve-grid { grid-template-columns: minmax(0, 1fr); }
   .casino-page .wl-readout { grid-template-columns: minmax(0, 1fr); }
   /* A hand you can thumb through instead of a fan. */
   .casino-page .wl-hand { display: flex; gap: .8rem; height: auto; padding: 2.4rem 6% 1.2rem; margin-inline: -6.5%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
@@ -123,7 +103,7 @@
   .casino-page .wl-deck-facts { flex-wrap: wrap; gap: .6rem 1.2rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .casino-page .wl-card, .casino-page .wl-stack-bar span, .casino-page .wl-reroll span { transition: none; }
+  .casino-page .wl-card, .casino-page .wl-reroll span { transition: none; }
 }
 
 /* Jargon with its definition one hover, focus or tap away. */
@@ -152,18 +132,9 @@
   .casino-page .wl-beats li { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
 }
 
-/* Scenario presets, playback and the reason a trade fired. */
-.casino-page .wl-presets { display: flex; flex-wrap: wrap; gap: .4rem; }
-.casino-page .wl-presets button { min-height: 36px; padding: .35rem .75rem; border: 1px solid var(--wl-rule); background: #ede4d108; font-size: .76rem; color: var(--wl-muted); cursor: pointer; transition: color .2s, border-color .2s; }
-.casino-page .wl-presets button:hover { color: var(--wl-paper); border-color: #ede4d155; }
-.casino-page .wl-presets button[aria-pressed=true] { color: var(--wl-paper); border-color: #e2a24a; background: #e2a24a14; }
-.casino-page .wl-preset-note { min-height: 2.8em; margin: .55rem 0 .8rem; font-size: .8rem; line-height: 1.45; color: #cfc7b8; }
 .casino-page .wl-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
 .casino-page .wl-play[aria-pressed=true] { color: var(--wl-paper); border-color: #e2a24a; background: #e2a24a14; }
 .casino-page .wl-why { display: block; margin-top: .35rem; font-size: 15px; line-height: 1.5; color: #cfc7b8; max-width: 46ch; }
-@media (prefers-reduced-motion: reduce) {
-  .casino-page .wl-presets button { transition: none; }
-}
 
 .casino-page .wl-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 .casino-page .cp-story-facts strong { font-variant-numeric: tabular-nums; }
@@ -201,9 +172,9 @@
  * The short delay on the way back up stops a flicker when the pointer crosses the gap between two rows.
  */
 @media (hover: hover) and (pointer: fine) {
-  .casino-page .cp-work-story :is(.cp-story-heading > p, .cp-story-heading > .ev, .wl-beats li, .cp-story-facts, .cp-study-note) { transition: opacity .4s ease .18s, filter .4s ease .18s; }
-  .casino-page .cp-work-story:has(:is(.cp-story-heading > p, .cp-story-heading > .ev, .wl-beats li, .cp-story-facts, .cp-study-note):is(:hover, :focus-within))
-    :is(.cp-story-heading > p, .cp-story-heading > .ev, .wl-beats li, .cp-story-facts, .cp-study-note):not(:hover, :focus-within) { opacity: .3; filter: saturate(.55); transition-delay: 0s; }
-  .casino-page .cp-work-story :is(.cp-story-heading > p, .cp-story-heading > .ev, .wl-beats li, .cp-story-facts, .cp-study-note):is(:hover, :focus-within) { transition-delay: 0s; }
+  .casino-page .cp-work-story :is(.cp-story-heading > p, .wl-beats li, .cp-story-facts, .cp-study-note) { transition: opacity .4s ease .18s, filter .4s ease .18s; }
+  .casino-page .cp-work-story:has(:is(.cp-story-heading > p, .wl-beats li, .cp-story-facts, .cp-study-note):is(:hover, :focus-within))
+    :is(.cp-story-heading > p, .wl-beats li, .cp-story-facts, .cp-study-note):not(:hover, :focus-within) { opacity: .3; filter: saturate(.55); transition-delay: 0s; }
+  .casino-page .cp-work-story :is(.cp-story-heading > p, .wl-beats li, .cp-story-facts, .cp-study-note):is(:hover, :focus-within) { transition-delay: 0s; }
 }
-@media (prefers-reduced-motion: reduce) { .casino-page .cp-work-story :is(.cp-story-heading > p, .cp-story-heading > .ev, .wl-beats li, .cp-story-facts, .cp-study-note) { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .casino-page .cp-work-story :is(.cp-story-heading > p, .wl-beats li, .cp-story-facts, .cp-study-note) { transition: none; } }

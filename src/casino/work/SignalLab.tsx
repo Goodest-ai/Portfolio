@@ -121,7 +121,7 @@ export default function SignalLab() {
   const describe = (t: Trade) => `${t.side === 'long' ? 'Long' : 'Short'}, ${signalInfo[t.signal].name}, ${minuteLabel(bars[t.entry].minute)} on day ${dayOf(t.entry)}. Exit: ${t.reason.toLowerCase()}.`;
 
   return <figure className="project-mechanism wl-lab wl-signals" aria-labelledby="wl-signals-title">
-    <div className="pm-heading"><span>03 / SIGNAL LAB</span><strong id="wl-signals-title">Three signals take turns. ATR decides the exit.</strong></div>
+    <div className="pm-heading"><span>02 / SIGNAL LAB</span><strong id="wl-signals-title">Three signals take turns. ATR decides the exit.</strong></div>
     <div className="wl-controls">
       <div className="wl-toggles" role="group" aria-label="Entry signals, in the order the bot checks them">
         {signalOrder.map((id, index) => <button type="button" key={id} aria-pressed={enabled.has(id)} onClick={() => toggle(id)} style={{ '--wl-signal': signalInfo[id].colour } as React.CSSProperties} title={signalInfo[id].rule}>

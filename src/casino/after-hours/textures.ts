@@ -133,14 +133,15 @@ export function createStudyTextures(onRepaint?: () => void) {
   /* The handwriting sits on its own transparent layer so it can be written on scroll. */
   const writing: InkLine[] = [
     { text: 'What if?', x: 130, y: 205, size: 150, width: 0 },
-    { text: 'the order didn’t have to', x: 150, y: 340, size: 88, width: 0 },
-    { text: 'go all at once?', x: 150, y: 425, size: 88, width: 0 },
-    { text: 'three things that disagree', x: 150, y: 595, size: 88, width: 0 },
-    { text: 'could share one risk budget?', x: 150, y: 680, size: 88, width: 0 },
-    { text: 'the signal had to answer', x: 150, y: 850, size: 88, width: 0 },
-    { text: 'to its stop-loss?', x: 150, y: 935, size: 88, width: 0 },
+    { text: 'three things that disagree', x: 150, y: 340, size: 88, width: 0 },
+    { text: 'could share one risk budget?', x: 150, y: 425, size: 88, width: 0 },
+    { text: 'the signal had to answer', x: 150, y: 595, size: 88, width: 0 },
+    { text: 'to its stop-loss?', x: 150, y: 680, size: 88, width: 0 },
+    { text: 'the order didn’t have to', x: 150, y: 850, size: 88, width: 0 },
+    { text: 'go all at once?', x: 150, y: 935, size: 88, width: 0 },
   ];
-  const marks = [{ suit: '♠', y: 340 }, { suit: '♦', y: 595 }, { suit: '♣', y: 850 }];
+  /* Same order as the featured projects: portfolio, trading bot, execution. */
+  const marks = [{ suit: '♦', y: 340 }, { suit: '♣', y: 595 }, { suit: '♠', y: 850 }];
 
   const ink = texture(PAGE.width, PAGE.height, ctx => {
     ctx.fillStyle = INK; ctx.textBaseline = 'alphabetic';

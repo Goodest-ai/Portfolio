@@ -230,13 +230,18 @@ export default function StudyStage({ progress, pointer, lamp, flip, knight, comp
        to the night page is dark into dark rather than lit paper fading through grey. */
     const dusk = ease(DIVE[1], .985, p);
     const on = level.lamp * flicker * (1 - dusk);
-    if (spot.current) spot.current.intensity = 96 * on;
-    if (spill.current) spill.current.intensity = 6 * on;
+    /* Bright enough to make a pool of light, not so bright the handwriting washes out. */
+    if (spot.current) spot.current.intensity = 70 * on;
+    /* The spill sits right above the left-hand page; kept low so that page doesn't burn out. */
+    if (spill.current) spill.current.intensity = 1.6 * on;
     if (moon.current) moon.current.intensity = (.55 + (1 - level.lamp) * 1.25) * (1 - dusk * .8);
     if (shadeInner.current) shadeInner.current.color.setRGB(1.5 * on + .02, 1.05 * on + .02, .62 * on + .03);
     if (bulb.current) bulb.current.emissiveIntensity = 3.4 * on;
-    if (halo.current) (halo.current.material as THREE.SpriteMaterial).opacity = .42 * on;
-    if (beam.current) (beam.current.material as THREE.MeshBasicMaterial).opacity = .028 * on;
+    /* The glow and the light cone hang between the camera and the page once it looks down, washing out
+       the handwriting, so they fade as the camera moves over the book. */
+    const overBook = 1 - ease(.2, .36, p);
+    if (halo.current) (halo.current.material as THREE.SpriteMaterial).opacity = .42 * on * overBook;
+    if (beam.current) (beam.current.material as THREE.MeshBasicMaterial).opacity = .028 * on * overBook;
     if (dust.current) {
       dust.current.rotation.y = s.ambient ? Math.sin(time * .05) * .05 : 0;
       dust.current.position.y = s.ambient ? Math.sin(time * .17) * .05 : 0;

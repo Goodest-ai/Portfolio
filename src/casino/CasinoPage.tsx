@@ -4,16 +4,15 @@ import { featuredProjects } from './content';
 import CurrentWork from './CurrentWork';
 import ComedyInterlude from './ComedyInterlude';
 import SlotMachine from './SlotMachine';
-import ProjectMechanism from './ProjectMechanism';
-import SleeveLab from './work/SleeveLab';
-import SignalLab from './work/SignalLab';
+import RecordChart from './work/RecordChart';
+import { BotRecord, ExecutionRecord } from './work/ResultBands';
 import ProjectDeck from './work/ProjectDeck';
 import StoryBeats from './work/StoryBeats';
-import ExplodedView from './work/ExplodedView';
 import LiquidDraft from './work/LiquidDraft';
 import CountUp from './work/CountUp';
 import CopyEmail from './work/CopyEmail';
 import './work/work-lab.css';
+import './work/records.css';
 import usePortfolioMotion from './usePortfolioMotion';
 import './casino.css';
 
@@ -26,11 +25,8 @@ type CasinoPageProps = {
 
 const PLAYGROUND_ENABLED = false;
 const AfterHoursStudy = lazy(() => import('./AfterHoursStudy'));
-const storyNotes = [
-  { method: 'Dealer GEX, Vanna, and Charm inform order slicing. Five executors are compared against VWAP, with bootstrap confidence intervals and walk-forward evaluation.', context: 'RESEARCH EXPERIENCE / IITB × CITADEL SECURITIES QUANT RESEARCH LAB', note: 'The confidence interval is doing the emotional labour.' },
-  { method: 'Pairs, low-volatility equities, and gold share a risk budget through inverse-volatility allocation, volatility targeting, and daily rebalancing.', context: 'RESEARCH EXPERIENCE / PORTFOLIO CONSTRUCTION', note: 'Getting different things to disagree productively.' },
-  { method: 'Bollinger bands, RSI, and VWAP with EMA filters meet order execution and position management. ATR exits make the risk rules explicit; walk-forward evaluation checks the signals.', context: 'INDEPENDENT PROJECT / PYTHON + ZERODHA KITE', note: 'The stop-loss is allowed to hurt my feelings.' },
-];
+/* Each featured project's result, by project rather than by position. Its explainer opens from inside it. */
+const labs: Record<string, () => JSX.Element> = { 'portfolio-blend': RecordChart, 'trading-bot': BotRecord, 'execution-engine': ExecutionRecord };
 
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d={diagonal ? 'M6 18 18 6M6 6h12v12' : 'M4 12h15m-6-6 6 6-6 6'} stroke="currentColor" strokeWidth="1.5" /></svg>;
@@ -79,16 +75,16 @@ export default function CasinoPage({ onOpenMap, onOpenProject, soundEnabled, onT
       <section className="cp-study-shell" id="home" aria-label="Piyush Kariwal's after-hours study"><StudyBoundary><Suspense fallback={<StudyFallback />}><AfterHoursStudy onOpenMap={onOpenMap} onPaper={setOnPaper} /></Suspense></StudyBoundary></section>
 
       <section className="cp-research cp-section" id="research" aria-labelledby="cp-research-title">
-        <div className="cp-section-heading" data-reveal><div><p className="cp-eyebrow">01 / THE WORK</p><h2 id="cp-research-title">The work.<br />{' '}<em>Evidence attached.</em></h2></div><p>Selected research and engineering.<br />{' '}The methods, the results, and what actually got built.</p></div>
-        <div className="cp-work-stories">{featuredProjects.map((project, index) => <article className={`cp-work-story cp-work-story-${index + 1}`} data-work-story id={`work-${project.id}`} key={project.id}>
-          <div className="cp-story-meta"><span>{project.number} / {project.category}</span><span>{storyNotes[index].context}</span></div>
+        <div className="cp-section-heading" data-reveal><div><p className="cp-eyebrow">01 / THE WORK</p><h2 id="cp-research-title">The work.<br />{' '}<em>Evidence attached.</em></h2></div><p>Quant research and trading systems.<br />{' '}What I built, how it was tested, and what the results say.</p></div>
+        <div className="cp-work-stories">{featuredProjects.map((project, index) => { const Lab = labs[project.id]; return <article className={`cp-work-story cp-work-story-${index + 1}`} data-work-story id={`work-${project.id}`} key={project.id}>
+          <div className="cp-story-meta"><span>{project.number} / {project.category}</span><span>{project.context}</span></div>
           <div className="cp-story-grid">
-            <div className="cp-story-heading"><h3>{project.title}</h3><p>{project.summary}</p><button className="cp-text-link" onClick={() => onOpenProject(project.id)}>Read the project <Arrow diagonal /></button><ExplodedView id={project.id} title={project.title} /></div>
-            <div className="cp-story-body"><StoryBeats index={index} method={storyNotes[index].method} /><div className="cp-story-facts">{project.facts.slice(0, 2).map(fact => <div key={fact.label}><strong><CountUp value={fact.value} /></strong><span>{fact.label}</span></div>)}</div><p className="cp-study-note">{index === 1 ? 'Reported study results · out of sample, 2024–26.' : index === 0 ? 'Evaluation across approximately 1,800 parent orders.' : 'Figures refer to the project’s reported study.'}</p>{project.link && <a className="cp-story-repo" href={project.link} target="_blank" rel="noreferrer">View source on GitHub <Arrow diagonal /></a>}</div>
+            <div className="cp-story-heading"><h3>{project.title}</h3><p>{project.summary}</p>{project.role && <p className="cp-story-role"><span>MY PART</span>{project.role}</p>}<button className="cp-text-link" onClick={() => onOpenProject(project.id)}>Read the project <Arrow diagonal /></button></div>
+            <div className="cp-story-body"><StoryBeats id={project.id} method={project.method ?? ''} /><div className="cp-story-facts">{project.facts.slice(0, 2).map(fact => <div key={fact.label}><strong><CountUp value={fact.value} /></strong><span>{fact.label}</span></div>)}</div>{project.studyNote && <p className="cp-study-note">{project.studyNote}</p>}{project.link && <a className="cp-story-repo" href={project.link} target="_blank" rel="noreferrer">View source on GitHub <Arrow diagonal /></a>}</div>
           </div>
-          {index === 0 ? <ProjectMechanism /> : index === 1 ? <SleeveLab /> : <SignalLab />}
-          <div className="cp-story-foot"><span>{project.skills.slice(0, 3).join(' / ')}</span><aside>{storyNotes[index].note}</aside></div>
-        </article>)}</div>
+          {Lab && <Lab />}
+          <div className="cp-story-foot"><span>{project.skills.slice(0, 3).join(' / ')}</span><aside>{project.aside}</aside></div>
+        </article>; })}</div>
         <ProjectDeck onOpenProject={onOpenProject} />
       </section>
 

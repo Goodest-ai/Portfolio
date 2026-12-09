@@ -212,7 +212,7 @@ export default function AfterHoursStudy({ onOpenMap, onPaper }: { onOpenMap: () 
       <div className="ah-copy ah-opening" ref={node => { captions.current[0] = node; }}>
         <p className="ah-eyebrow"><span className="ah-live-dot" /> Piyush Kariwal <span className="ah-eyebrow-divider">/</span> After hours</p>
         <h1><span className="ah-line">A few calculated<br />decisions.</span><br /><em>Several<br className="ah-desktop-break" /> questionable ones.</em></h1>
-        <p className="ah-description">IIT Bombay. Quantitative research, software, and strong opinions about game night.</p>
+        <p className="ah-description">IIT Bombay. Quant research intern at the IITB–Citadel Securities lab, May–July 2026. I build and test trading strategies in Python.</p>
       </div>
       {!reducedMotion && <>
         <div className="ah-copy ah-chapter" ref={node => { captions.current[1] = node; }} style={{ opacity: 0, visibility: 'hidden' }}>

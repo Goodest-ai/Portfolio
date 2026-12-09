@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import type { Project } from './content';
+import { projects, type Project } from './content';
 import { useDialog } from './useDialog';
 
 export default function ProjectDialog({ project, onClose }: { project: Project; onClose: () => void }) {
@@ -9,7 +9,7 @@ export default function ProjectDialog({ project, onClose }: { project: Project; 
     <div className="house-overlay" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <div ref={ref} className="project-dialog" role="dialog" aria-modal="true" aria-labelledby="project-dialog-title">
         <button className="house-close" onClick={onClose} aria-label="Close project details">×</button>
-        <div className="project-dialog-top"><span>Project notes</span><span>{project.number} / 09</span></div>
+        <div className="project-dialog-top"><span>Project notes</span><span>{project.number} / {String(projects.length).padStart(2, '0')}</span></div>
         <span className="project-dialog-suit" aria-hidden="true">{project.suit}</span>
         <p className="project-dialog-category">{project.category}</p>
         <h2 id="project-dialog-title">{project.title}</h2>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type MutableRefObject } from 'react';
+﻿import { useEffect, useMemo, useRef, type MutableRefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
@@ -8,6 +8,8 @@ import { brass, pageSize, type StudyTextures } from './textures';
 const W = 1.68, H = 2.23;
 const BOARD = .03, BLOCK = .05;
 const SEGMENTS = 18;
+/* Paper is lit hard by the lamp; a slightly darker sheet keeps the writing from washing out under tone mapping. */
+const PAPER = '#b3a994';
 const ease = (a: number, b: number, value: number) => {
   const t = THREE.MathUtils.clamp((value - a) / (b - a), 0, 1);
   return t * t * (3 - 2 * t);
@@ -60,7 +62,7 @@ export default function Notebook({ textures, progress, levels }: Props) {
     return map;
   }, [textures.pageLeft]);
   const ink = useMemo(() => {
-    const material = new THREE.MeshStandardMaterial({ map: textures.ink, transparent: true, roughness: .55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+    const material = new THREE.MeshStandardMaterial({ map: textures.ink, transparent: true, roughness: .95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
     material.onBeforeCompile = shader => {
       shader.uniforms.uReveal = reveal;
       shader.uniforms.uMask = { value: textures.inkMask };
@@ -118,7 +120,7 @@ export default function Notebook({ textures, progress, levels }: Props) {
     {/* Back board and the stack of pages on the right. */}
     <RoundedBox args={[W + .02, BOARD, H + .05]} radius={.012} smoothness={4} position={[W / 2 + .01, BOARD / 2, 0]} castShadow receiveShadow><meshStandardMaterial color="#431c19" roughness={.72} /></RoundedBox>
     <mesh position={[W / 2, BOARD + BLOCK / 2, 0]} castShadow receiveShadow><boxGeometry args={[W - .02, BLOCK, H]} /><meshStandardMaterial color="#d3c6a9" roughness={.9} /></mesh>
-    <mesh position={[W / 2, top + .0012, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[W - .02, H]} /><meshStandardMaterial map={textures.pageRight} roughness={.82} /></mesh>
+    <mesh position={[W / 2, top + .0012, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[W - .02, H]} /><meshLambertMaterial map={textures.pageRight} color={PAPER} /></mesh>
     <mesh position={[W / 2, top + .0024, 0]} rotation={[-Math.PI / 2, 0, 0]} material={ink} renderOrder={2}><planeGeometry args={[W - .02, H]} /></mesh>
     <mesh position={[W / 2, top + .0036, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={3}>
       <planeGeometry args={[W - .02, H]} />
@@ -128,8 +130,9 @@ export default function Notebook({ textures, progress, levels }: Props) {
     <mesh position={[0, .03, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[.034, .034, H + .05, 48, 1, false]} /><meshStandardMaterial color="#331614" roughness={.6} /></mesh>
     {/* The leaf that turns: a title page in front, house rules on the back. */}
     <group position={[0, top + .004, 0]}>
-      <mesh geometry={leaf} castShadow receiveShadow><meshStandardMaterial map={textures.titleLeaf} roughness={.85} side={THREE.FrontSide} /></mesh>
-      <mesh geometry={leaf} receiveShadow><meshStandardMaterial map={leafBack} roughness={.85} side={THREE.BackSide} /></mesh>
+      {/* Matte paper (no specular): under a lamp this close, a glossy page throws a glare over the writing. */}
+      <mesh geometry={leaf} castShadow receiveShadow><meshLambertMaterial map={textures.titleLeaf} color={PAPER} side={THREE.FrontSide} /></mesh>
+      <mesh geometry={leaf} receiveShadow><meshLambertMaterial map={leafBack} color={PAPER} side={THREE.BackSide} /></mesh>
     </group>
     {/* The cover carries its own page stack, so the book opens level. */}
     <group ref={cover} position={[0, BOARD + BLOCK * 2 + BOARD, 0]}>

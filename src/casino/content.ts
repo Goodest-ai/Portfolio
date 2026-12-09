@@ -9,33 +9,57 @@ export interface Project {
   facts: { value: string; label: string }[];
   link?: string;
   suit: string;
+  /* Featured stories only: what Piyush personally did, and the lines around the story. */
+  role?: string;
+  context?: string;
+  method?: string;
+  studyNote?: string;
+  aside?: string;
 }
+
+/* Internship dates and figures follow the résumé (May–July 2026). Own work leads; team work is labelled as such. */
+export const internship = 'Quant research intern, IITB–Citadel Securities Quant Research Lab, May–July 2026';
 
 export const projects: Project[] = [
   {
-    id: 'execution-engine', number: '01', suit: '♠',
-    title: 'Dealer-flow-aware execution', category: 'Execution research',
-    summary: 'Reading dealer positioning to make better decisions about when and how to trade.',
-    description: 'An execution engine for NIFTY that slices parent orders using dealer GEX, Vanna, and Charm. Built at the IITB × Citadel Securities Quant Research Lab, with a five-executor scoreboard across approximately 1,800 parent orders, bootstrap confidence intervals, and a self-grading walk-forward loop. The work compares execution against VWAP rather than judging a signal in isolation.',
-    skills: ['Python', 'Execution systems', 'Statistics', 'Walk-forward validation', 'Bootstrap CIs'],
-    facts: [{ value: '~1,800', label: 'Parent orders' }, { value: '5', label: 'Executors compared' }, { value: 'VWAP', label: 'Execution benchmark' }],
-  },
-  {
-    id: 'portfolio-blend', number: '02', suit: '♦',
+    id: 'portfolio-blend', number: '01', suit: '♦',
     title: 'Three sleeves. One portfolio.', category: 'Portfolio construction',
-    summary: 'Pairs, low-volatility equities, and gold. Different sources of return, one risk budget.',
-    description: 'A daily-rebalanced portfolio combining pairs, low-volatility equity, and gold through inverse-volatility allocation and volatility targeting. The portfolio study reports a Sharpe ratio of 2.02 and maximum drawdown of −2.2% out of sample in 2024–26, with positive results across the six market regimes evaluated in 2018–24. Part of my work at the IITB × Citadel Securities Quant Research Lab.',
-    skills: ['Portfolio construction', 'Risk management', 'Python', 'Volatility targeting', 'Research'],
-    facts: [{ value: '2.02', label: 'Reported OOS Sharpe' }, { value: '−2.2%', label: 'Reported OOS max drawdown' }, { value: '3', label: 'Strategy sleeves' }],
+    summary: 'Pairs, low-volatility equities and gold, blended so each carries the same share of risk.',
+    description: 'A daily-rebalanced, inverse-volatility blend of three sleeves: pairs trading, low-volatility equities and volatility-targeted gold. Out of sample (2024–26) the study reports a Sharpe ratio of 2.02 at a −2.2% maximum drawdown, and the blend was positive in all six market regimes tested (2018–24) and across rolling windows. Built during my quant research internship at the IITB–Citadel Securities Quant Research Lab (May–July 2026).',
+    skills: ['Portfolio construction', 'Pairs trading', 'Risk management', 'Volatility targeting', 'Python'],
+    facts: [{ value: '2.02', label: 'Reported OOS Sharpe' }, { value: '−2.2%', label: 'Reported OOS max drawdown' }, { value: '6 / 6', label: 'Market regimes positive, 2018–24' }],
+    role: 'The pairs-trading sleeve is mine alone, and blending the three sleeves into one tested portfolio was my idea. Adding gold was my research partner’s call.',
+    context: 'QUANT RESEARCH INTERNSHIP, MAY–JUL 2026 / IITB–CITADEL SECURITIES QUANT RESEARCH LAB',
+    method: 'Pairs, low-volatility equities and volatility-targeted gold share one risk budget through inverse-volatility weights, rebalanced daily. Evaluated out of sample (2024–26), across six market regimes (2018–24) and on rolling windows.',
+    studyNote: 'Reported study results · out of sample, 2024–26.',
+    aside: 'Getting different things to disagree productively.',
   },
   {
-    id: 'trading-bot', number: '03', suit: '♣',
+    id: 'trading-bot', number: '02', suit: '♣',
     title: 'Signals meet execution', category: 'Systematic trading',
-    summary: 'An intraday mean-reversion system with layered signals and explicit risk controls.',
-    description: 'A Python trading system for NSE using the Zerodha Kite API. It combines Bollinger bands, RSI, and VWAP with EMA filters, and manages exits with ATR. The project evaluates signals through a walk-forward process and includes order execution and position management. The existing study reports 377 trades and a 63.4% win rate; the repository contains the implementation.',
+    summary: 'An intraday mean-reversion bot trading live on the NSE, with explicit position sizing and stop-losses.',
+    description: 'A Python intraday bot trading live on the NSE through Zerodha Kite. Three mean-reversion signals (Bollinger bands, RSI, and VWAP with an EMA filter) run across 12 screened NSE stocks, with ATR-based exits. Position-sizing and stop-loss rules held the average per-window maximum drawdown to 0.48%. The study reports 377 trades and a 63.4% win rate; the repository contains the implementation.',
     skills: ['Python', 'Signals', 'Backtesting', 'Zerodha Kite', 'Risk controls'],
-    facts: [{ value: '377', label: 'Trades in the study' }, { value: '3', label: 'Entry signals, checked in order' }, { value: 'ATR', label: 'Exit framework' }],
+    facts: [{ value: '377', label: 'Trades in the study' }, { value: '0.48%', label: 'Avg per-window max drawdown' }, { value: '63.4%', label: 'Reported win rate' }],
     link: 'https://github.com/Goodest-ai/Intraday-Trading-Bot',
+    role: 'A solo project: the signals, the position-sizing and stop-loss rules, the backtests and the live NSE connection are all mine.',
+    context: 'SOLO PROJECT / PYTHON + ZERODHA KITE, LIVE ON NSE',
+    method: 'Bollinger bands, RSI, and VWAP with EMA filters meet order execution and position management across 12 screened NSE stocks. ATR exits make the risk rules explicit; walk-forward evaluation checks the signals.',
+    studyNote: 'Figures refer to the project’s reported study.',
+    aside: 'The stop-loss is allowed to hurt my feelings.',
+  },
+  {
+    id: 'execution-engine', number: '03', suit: '♠',
+    title: 'Dealer-flow-aware execution', category: 'Execution research',
+    summary: 'Reading dealer positioning to decide when and how to slice a large order.',
+    description: 'An execution engine for NIFTY that slices parent orders using dealer GEX, Vanna and Charm flow. A five-executor scoreboard on about 1,800 parent orders, with bootstrap confidence intervals, reports beating immediate execution by about 0.8 bps, and a self-grading walk-forward loop caught metric-gaming and gained 0.19 bps over VWAP. A team project from my internship at the IITB–Citadel Securities Quant Research Lab (May–July 2026), advised by Prof. Sudeep Bapat.',
+    skills: ['Python', 'Execution systems', 'Statistics', 'Walk-forward validation', 'Bootstrap CIs'],
+    facts: [{ value: '~0.8 bps', label: 'Reported gain vs sending at once' }, { value: '+0.19 bps', label: 'Reported gain over VWAP' }, { value: '~1,800', label: 'Parent orders' }],
+    role: 'A team project, built mainly by my research partner. My part was reviewing the work.',
+    context: 'QUANT RESEARCH INTERNSHIP, MAY–JUL 2026 / TEAM PROJECT',
+    method: 'Dealer GEX, Vanna, and Charm inform order slicing. Five executors are compared against VWAP, with bootstrap confidence intervals and a self-grading walk-forward loop that checks for metric-gaming.',
+    studyNote: 'Evaluation across approximately 1,800 parent orders.',
+    aside: 'The confidence interval is doing the emotional labour.',
   },
   {
     id: 'ipl-predictor', number: '04', suit: '♥',
@@ -90,6 +114,14 @@ export const projects: Project[] = [
     skills: ['Python', 'APIs', 'Validation', 'Logging', 'CLI design'],
     facts: [{ value: '3', label: 'Order types' }, { value: 'Testnet', label: 'Execution environment' }, { value: 'Validated', label: 'Order inputs' }],
     link: 'https://github.com/Goodest-ai/primetrade',
+  },
+  {
+    id: 'strategy-research', number: '10', suit: '♥',
+    title: 'Simpler rules, real fills', category: 'Strategy research',
+    summary: 'A MACD, RSI and EMA-50 strategy, simplified through backtesting and then tested with small live trades.',
+    description: 'Built for Seasons of Code (Web and Coding Club, IIT Bombay, May–July 2025). A MACD / RSI / EMA-50 strategy with trend-pullback and reversal entries, a 0.75% stop and a 1.25% target, implemented in a vectorized backtest with a 0.03% per-trade brokerage cost. An over-complex rule set was simplified through repeated historical backtesting, then validated with small-size manual live trading that documented slippage, execution costs and trading-discipline lessons.',
+    skills: ['Python', 'Backtesting', 'Technical indicators', 'Execution costs'],
+    facts: [{ value: '0.75%', label: 'Stop' }, { value: '1.25%', label: 'Target' }, { value: '0.03%', label: 'Brokerage per trade, modelled' }],
   },
 ];
 

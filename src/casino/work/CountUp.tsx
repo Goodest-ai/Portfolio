@@ -14,22 +14,22 @@ export default function CountUp({ value }: { value: string }) {
     const grouped = digits.includes(',');
     const format = (n: number) => prefix + (grouped ? n.toLocaleString('en-IN', { maximumFractionDigits: 0 }) : n.toFixed(decimals)) + suffix;
     let frame = 0, wait = 0;
-    /* Sit at zero until the figure is well inside the screen (above its lower third), then count after a
-       short beat, so the reader is looking at it when it moves rather than catching only the end. */
+    /* Sit at zero until the whole figure is on screen and clear of the bottom edge, then count,
+       so the reader sees it move without waiting for it. */
     setShown(format(0));
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
       wait = window.setTimeout(() => {
-        const start = performance.now(), duration = 1700;
+        const start = performance.now(), duration = 1100;
         const tick = (now: number) => {
           const t = Math.min(1, (now - start) / duration), eased = 1 - (1 - t) ** 3;
           setShown(t < 1 ? format(target * eased) : value);
           if (t < 1) frame = requestAnimationFrame(tick);
         };
         frame = requestAnimationFrame(tick);
-      }, 300);
-    }, { threshold: 1, rootMargin: '0px 0px -33% 0px' });
+      }, 80);
+    }, { threshold: 1, rootMargin: '0px 0px -10% 0px' });
     observer.observe(element);
     return () => { observer.disconnect(); clearTimeout(wait); cancelAnimationFrame(frame); setShown(value); };
   // The figure is fixed for the life of the component.

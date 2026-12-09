@@ -81,6 +81,9 @@ html:has(.casino-page) { scroll-padding-top: 84px; }
 /* The one sentence to take away from the project: bright and large. */
 .casino-page .cp-story-heading > p { font-size: var(--fs-lead); line-height: 1.5; color: var(--lp-night-text); max-width: 470px; margin-top: 22px; }
 .casino-page .cp-story-heading .cp-text-link { margin-top: 22px; font-size: 15px; color: var(--lp-lamp); }
+/* What Piyush personally did on the project: quieter than the summary, marked so a recruiter finds it. */
+.casino-page .cp-story-heading > p.cp-story-role { font-size: var(--fs-read); line-height: 1.55; color: var(--lp-night-soft); max-width: 460px; margin-top: 20px; padding-left: 14px; border-left: 2px solid var(--lp-lamp); }
+.casino-page .cp-story-role span { display: block; margin-bottom: 4px; font-size: var(--fs-label); letter-spacing: .16em; color: var(--lp-lamp); }
 .casino-page .cp-story-body { padding-left: 32px; border-left: 1px solid var(--lp-night-rule); }
 .casino-page .cp-story-body h4 { font-size: var(--fs-label); font-weight: 500; letter-spacing: 1.6px; color: var(--lp-night-muted); margin-bottom: 18px; }
 .casino-page .cp-story-body > p { font-size: var(--fs-read); line-height: 1.65; color: var(--lp-night-soft); max-width: 480px; }
