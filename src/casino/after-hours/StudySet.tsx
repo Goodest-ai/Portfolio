@@ -1,7 +1,9 @@
-import { useLayoutEffect, useMemo, useRef, type Ref } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, type Ref } from 'react';
 import { RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three-stdlib';
 import { createKnightProfile, createManeProfile } from '../sculpture/materials';
+import { cupBody, cupHandle, lampFoot, saucer } from './shapes';
 import { brass, chrome, type StudyTextures } from './textures';
 
 /** A soft pool of darkness under an object. It grounds things cheaply. */
@@ -17,25 +19,29 @@ export function Knight() {
   const mane = useMemo(createManeProfile, []);
   const turned = useMemo(() => new THREE.LatheGeometry([
     [0, 0], [.92, 0], [.94, .05], [.9, .13], [.74, .2], [.68, .29], [.72, .36], [.6, .43], [.52, .5], [0, .5],
-  ].map(([x, y]) => new THREE.Vector2(x, y)), 64), []);
-  const ivory = { color: '#eadfc8', roughness: .3, clearcoat: .7, clearcoatRoughness: .25 };
+  ].map(([x, y]) => new THREE.Vector2(x, y)), 128), []);
+  const ivory = { color: '#d9ccb2', roughness: .32, clearcoat: .7, clearcoatRoughness: .2 };
   return <group scale={.35} rotation={[0, .8, 0]}>
     <mesh position={[.07, -.02, -.25]} castShadow receiveShadow>
-      <extrudeGeometry args={[profile, { depth: .5, bevelEnabled: true, bevelSize: .1, bevelThickness: .12, bevelSegments: 5, curveSegments: 24 }]} />
+      <extrudeGeometry args={[profile, { depth: .5, bevelEnabled: true, bevelSize: .1, bevelThickness: .12, bevelSegments: 10, curveSegments: 64 }]} />
       <meshPhysicalMaterial {...ivory} />
     </mesh>
     <mesh position={[.07, -.02, -.28]} castShadow>
-      <extrudeGeometry args={[mane, { depth: .56, bevelEnabled: true, bevelSize: .02, bevelThickness: .03, bevelSegments: 3 }]} />
+      <extrudeGeometry args={[mane, { depth: .56, bevelEnabled: true, bevelSize: .02, bevelThickness: .03, bevelSegments: 6, curveSegments: 32 }]} />
       <meshStandardMaterial color="#b3a68a" roughness={.45} />
     </mesh>
-    {[-1, 1].map(side => <mesh key={side} position={[-.49, 2.4, side * .36]}><sphereGeometry args={[.055, 12, 10]} /><meshStandardMaterial color="#2a2424" roughness={.2} /></mesh>)}
+    {[-1, 1].map(side => <mesh key={side} position={[-.49, 2.4, side * .36]}><sphereGeometry args={[.055, 24, 16]} /><meshPhysicalMaterial color="#1c1818" roughness={.08} clearcoat={1} /></mesh>)}
     <mesh geometry={turned} castShadow receiveShadow><meshPhysicalMaterial {...ivory} /></mesh>
-    <mesh position={[0, .015, 0]}><cylinderGeometry args={[.93, .93, .03, 64]} /><meshStandardMaterial {...chrome} /></mesh>
+    {/* Felt under the base, as a real piece has, so it sits on the board instead of floating. */}
+    <mesh position={[0, .004, 0]}><cylinderGeometry args={[.9, .9, .008, 96]} /><meshStandardMaterial color="#1d3a2c" roughness={1} /></mesh>
   </group>;
 }
 
 function Books({ textures }: { textures: StudyTextures }) {
   const ref = useRef<THREE.InstancedMesh>(null);
+  /* Softened corners: on a unit box scaled to a book, this reads as a rounded spine and boards. */
+  const bookShape = useMemo(() => new RoundedBoxGeometry(1, 1, 1, 3, .06), []);
+  useEffect(() => () => bookShape.dispose(), [bookShape]);
   const books = useMemo(() => {
     const palette = ['#5a2a26', '#34403f', '#6c4a35', '#2e3a4f', '#7b583d', '#2a2b30', '#642f36', '#474535', '#9c7c52'];
     let seed = 2207;
@@ -67,9 +73,8 @@ function Books({ textures }: { textures: StudyTextures }) {
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   }, [books]);
   return <group>
-    <instancedMesh ref={ref} args={[undefined, undefined, books.length]}>
-      <boxGeometry args={[1, 1, 1]} />
-      <meshStandardMaterial roughness={.72} dithering />
+    <instancedMesh ref={ref} args={[bookShape, undefined, books.length]}>
+      <meshStandardMaterial roughness={.62} dithering />
     </instancedMesh>
     {[-1.5, -.2, 1.1, 2.4, 3.7, 5, 6.3].map(y => <mesh key={y} position={[-6, y - .05, -4.5]}><boxGeometry args={[9.7, .1, 1]} /><meshStandardMaterial map={textures.wood} color="#4a3024" roughness={.6} /></mesh>)}
     {[-10.8, -6.9, -3.6, -1.15].map(x => <mesh key={x} position={[x, 2, -4.5]}><boxGeometry args={[.1, 9, 1]} /><meshStandardMaterial map={textures.wood} color="#4a3024" roughness={.6} /></mesh>)}
@@ -82,27 +87,12 @@ export function Room({ textures }: { textures: StudyTextures }) {
     <mesh position={[0, 3, -5.1]} receiveShadow><boxGeometry args={[30, 12, .2]} /><meshStandardMaterial color="#1a1f28" roughness={.95} dithering /></mesh>
     <mesh position={[0, -2.15, 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[34, 26]} /><meshStandardMaterial map={textures.wood} color="#3a2a26" roughness={.55} metalness={.05} dithering /></mesh>
     <Books textures={textures} />
-    {/* Picture on the wall between shelf and window, with its own small light. */}
-    <group position={[1.32, 3.25, -4.96]}>
-      <mesh><boxGeometry args={[2.3, 1.55, .08]} /><meshStandardMaterial {...brass} roughness={.42} /></mesh>
-      <mesh position={[0, 0, .05]}><planeGeometry args={[2.14, 1.39]} /><meshStandardMaterial color="#1d2026" roughness={.95} /></mesh>
-      <mesh position={[0, 0, .06]} rotation={[0, 0, -.25]}><torusGeometry args={[.42, .006, 6, 80]} /><meshStandardMaterial color="#a8926f" roughness={.6} /></mesh>
-      <mesh position={[0, 0, .06]} rotation={[0, 0, .4]} scale={[1.5, .5, 1]}><torusGeometry args={[.56, .004, 6, 80]} /><meshStandardMaterial color="#a8926f" roughness={.6} /></mesh>
-      <mesh position={[0, 1.03, .22]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[.035, .035, 1.1, 16]} /><meshStandardMaterial {...brass} /></mesh>
-      <pointLight position={[0, .85, .6]} intensity={1.6} distance={3.4} decay={2} color="#f2b679" />
-    </group>
-    {/* Window and curtain. */}
+    {/* Window and curtain. The wall between them is left bare, so nothing behind the desk asks to be looked at. */}
     <group position={[6.1, 3.1, -4.96]}>
       <mesh><planeGeometry args={[3.5, 5]} /><meshBasicMaterial map={textures.night} /></mesh>
       {[-1.75, 0, 1.75].map(x => <mesh key={x} position={[x, 0, .06]}><boxGeometry args={[.1, 5.1, .14]} /><meshStandardMaterial color="#13161c" roughness={.5} /></mesh>)}
       {[-2.5, -.2, 2.5].map(y => <mesh key={y} position={[0, y, .06]}><boxGeometry args={[3.6, .1, .14]} /><meshStandardMaterial color="#13161c" roughness={.5} /></mesh>)}
       <mesh position={[-2.25, -.75, .24]}><planeGeometry args={[1.25, 8]} /><meshStandardMaterial map={textures.curtain} roughness={.95} /></mesh>
-    </group>
-    {/* A chair pulled up on the visitor's side, for later. */}
-    <group position={[-3.05, -2.15, 4.75]} rotation={[0, .5, 0]}>
-      {[-.62, .62].map(x => <mesh key={x} position={[x, 1.75, .3]} castShadow><boxGeometry args={[.11, 3.5, .11]} /><meshStandardMaterial map={textures.wood} color="#3a241c" roughness={.45} /></mesh>)}
-      <RoundedBox args={[1.5, .32, .1]} radius={.04} smoothness={2} position={[0, 3.38, .3]}><meshStandardMaterial map={textures.wood} color="#4a2f24" roughness={.4} /></RoundedBox>
-      <RoundedBox args={[1.4, .18, .08]} radius={.03} smoothness={2} position={[0, 2.7, .3]}><meshStandardMaterial map={textures.wood} color="#3a241c" roughness={.45} /></RoundedBox>
     </group>
   </group>;
 }
@@ -130,7 +120,11 @@ export function Desk({ textures }: { textures: StudyTextures }) {
   </group>;
 }
 
+const porcelain = { color: '#e3d6bf', roughness: .18, clearcoat: 1, clearcoatRoughness: .08 };
+
 export function DeskProps() {
+  const cup = useMemo(() => ({ body: cupBody(), saucer: saucer(), handle: cupHandle() }), []);
+  useEffect(() => () => Object.values(cup).forEach(geometry => geometry.dispose()), [cup]);
   return <group>
     <group position={[-3.45, .78, -1.5]} rotation={[0, .13, 0]}>
       {[0, 1, 2].map(i => <group key={i} position={[i * .07, .075 + i * .16, 0]} rotation={[0, i * -.09, 0]}>
@@ -138,12 +132,14 @@ export function DeskProps() {
         <mesh position={[.02, 0, .02]}><boxGeometry args={[1.14, .1, 1.6]} /><meshStandardMaterial color="#baaa8a" roughness={.9} /></mesh>
       </group>)}
     </group>
+    {/* A porcelain cup on its saucer. Turned profiles, so the rim and foot catch the lamp. */}
     <group position={[-2.05, .78, 1.05]}>
-      <mesh receiveShadow><cylinderGeometry args={[.46, .46, .02, 48]} /><meshPhysicalMaterial color="#d8c7a9" roughness={.28} clearcoat={.5} /></mesh>
-      <mesh position={[0, .22, 0]} castShadow><cylinderGeometry args={[.31, .24, .42, 48, 1, true]} /><meshPhysicalMaterial color="#d8c7a9" roughness={.25} side={THREE.DoubleSide} clearcoat={.6} /></mesh>
-      <mesh position={[0, .43, 0]} rotation={[-Math.PI / 2, 0, 0]}><torusGeometry args={[.31, .012, 8, 48]} /><meshPhysicalMaterial color="#e6d8bc" roughness={.25} clearcoat={.6} /></mesh>
-      <mesh position={[0, .38, 0]}><cylinderGeometry args={[.295, .295, .005, 40]} /><meshStandardMaterial color="#1f0f0a" roughness={.12} /></mesh>
-      <mesh position={[.33, .24, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow><torusGeometry args={[.13, .035, 10, 32]} /><meshPhysicalMaterial color="#d8c7a9" roughness={.25} clearcoat={.6} /></mesh>
+      <mesh geometry={cup.saucer} receiveShadow castShadow><meshPhysicalMaterial {...porcelain} /></mesh>
+      <group position={[0, .03, 0]}>
+        <mesh geometry={cup.body} castShadow receiveShadow><meshPhysicalMaterial {...porcelain} /></mesh>
+        <mesh position={[0, .36, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[.296, 64]} /><meshPhysicalMaterial color="#1a0c07" roughness={.06} clearcoat={1} /></mesh>
+        <mesh geometry={cup.handle} position={[.3, .235, 0]} rotation={[0, 0, -Math.PI * .625]} castShadow><meshPhysicalMaterial {...porcelain} /></mesh>
+      </group>
     </group>
     <group position={[-.6, .78, -1.72]}>
       <mesh castShadow><cylinderGeometry args={[.25, .29, .07, 48]} /><meshStandardMaterial {...chrome} /></mesh>
@@ -166,18 +162,24 @@ export function LampModel({ shadeInner, bulb, head, aim }: LampProps) {
     [.085, .34], [.11, .31], [.2, .24], [.36, .12], [.5, -.02], [.58, -.14], [.6, -.17],
   ].map(([x, y]) => new THREE.Vector2(x, y)), []);
   const inner = useMemo(() => profile.map(point => new THREE.Vector2(Math.max(point.x - .012, 0), point.y - .008)), [profile]);
+  const foot = useMemo(lampFoot, []);
+  useEffect(() => () => foot.dispose(), [foot]);
+  const enamel = { color: '#1d2a24', metalness: .35, roughness: .22, clearcoat: 1, clearcoatRoughness: .12 };
   return <group>
     <group position={base}>
-      <mesh position={[0, .045, 0]} castShadow receiveShadow><cylinderGeometry args={[.42, .48, .09, 64]} /><meshStandardMaterial {...chrome} /></mesh>
-      <mesh position={[0, .11, 0]} castShadow><cylinderGeometry args={[.07, .1, .05, 32]} /><meshStandardMaterial {...brass} /></mesh>
+      <mesh geometry={foot} castShadow receiveShadow><meshPhysicalMaterial {...enamel} /></mesh>
+      <mesh position={[0, .2, 0]} castShadow><cylinderGeometry args={[.052, .062, .06, 48]} /><meshStandardMaterial {...brass} /></mesh>
       {/* No shadow: this close to the bulb, the arm would throw a wedge across the book. */}
-      <mesh><tubeGeometry args={[arm, 48, .035, 12, false]} /><meshStandardMaterial {...brass} /></mesh>
+      <mesh><tubeGeometry args={[arm, 160, .026, 20, false]} /><meshStandardMaterial {...brass} /></mesh>
+      {/* Where the arm meets the head: a small brass knuckle, so the joint reads as a joint. */}
+      <mesh position={head.clone().sub(base).add(new THREE.Vector3(-.02, .22, -.02))}><sphereGeometry args={[.045, 32, 20]} /><meshStandardMaterial {...brass} /></mesh>
     </group>
     <group position={head} quaternion={quaternion}>
-      <mesh><latheGeometry args={[profile, 64]} /><meshStandardMaterial color="#1f2c26" metalness={.72} roughness={.28} side={THREE.DoubleSide} /></mesh>
-      <mesh><latheGeometry args={[inner, 64]} /><meshBasicMaterial ref={shadeInner} color="#ffcf94" side={THREE.BackSide} toneMapped={false} /></mesh>
-      <mesh position={[0, -.17, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[.6, .012, 8, 64]} /><meshStandardMaterial {...brass} /></mesh>
-      <mesh position={[0, .1, 0]}><sphereGeometry args={[.15, 20, 16]} /><meshStandardMaterial ref={bulb} color="#fff0d4" emissive="#ffc27a" emissiveIntensity={3} toneMapped={false} /></mesh>
+      <mesh><latheGeometry args={[profile, 128]} /><meshPhysicalMaterial {...enamel} side={THREE.DoubleSide} /></mesh>
+      <mesh><latheGeometry args={[inner, 128]} /><meshBasicMaterial ref={shadeInner} color="#ffcf94" side={THREE.BackSide} toneMapped={false} /></mesh>
+      <mesh position={[0, -.17, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[.6, .014, 12, 128]} /><meshStandardMaterial {...brass} /></mesh>
+      <mesh position={[0, .33, 0]}><cylinderGeometry args={[.05, .09, .06, 32]} /><meshStandardMaterial {...brass} /></mesh>
+      <mesh position={[0, .1, 0]}><sphereGeometry args={[.15, 32, 24]} /><meshStandardMaterial ref={bulb} color="#fff0d4" emissive="#ffc27a" emissiveIntensity={3} toneMapped={false} /></mesh>
     </group>
   </group>;
 }

@@ -24,7 +24,21 @@
 .ah-live-dot { height: 5px; width: 5px; background: #e2a24a; border-radius: 50%; box-shadow: 0 0 12px #e2a24aaa; }
 .ah-copy h1, .ah-copy h2 { font-family: var(--casino-serif, Georgia, serif); font-weight: 500; letter-spacing: -.028em; line-height: 1; margin: 0; color: #f5ecdc; font-size: clamp(46px, 5.5vw, 92px); text-shadow: 0 2px 34px #07090d99; }
 .ah-copy h1 em, .ah-copy h2 em { font-weight: 500; color: #d9bd97; }
-.ah-description { max-width: 370px; font-size: 15px; line-height: 1.65; color: #cbc4b8; margin: 24px 0 0; text-shadow: 0 1px 14px #07090d; }
+.ah-description { max-width: 400px; font-size: clamp(17px, 1.3vw, 20px); line-height: 1.55; color: #ddd5c8; margin: 28px 0 0; text-shadow: 0 1px 14px #07090d; }
+
+/*
+ * The opening arrives in reading order, once, so the eye has one thing at a time:
+ * the name, the line, the punchline, the sentence, and only then the buttons.
+ * The buttons use filter rather than opacity, because the scroll code owns their opacity.
+ */
+@keyframes ah-rise { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: 0 0; } }
+@keyframes ah-arrive { from { filter: opacity(0); } to { filter: opacity(1); } }
+.ah-opening .ah-eyebrow, .ah-opening .ah-line, .ah-opening h1 em, .ah-opening .ah-description { display: inline-block; animation: ah-rise .9s cubic-bezier(.2, .7, .2, 1) both; }
+.ah-opening .ah-eyebrow { display: flex; animation-delay: .15s; }
+.ah-opening .ah-line { animation-delay: .35s; }
+.ah-opening h1 em { animation-delay: 1s; }
+.ah-opening .ah-description { display: block; animation-delay: 1.7s; }
+.ah-study:not(.ah-static) .ah-skip, .ah-study:not(.ah-static) .ah-objects { animation: ah-arrive .8s ease 2.3s both; }
 
 /* Real links to the same three cards being dealt on the desk. */
 .ah-deal { list-style: none; margin: 26px 0 0; padding: 0; max-width: 410px; border-top: 1px solid #e2a24a33; pointer-events: auto; }
@@ -34,8 +48,6 @@
 .ah-deal a:hover { color: #fff; } .ah-deal a:hover > span:last-child { translate: 0 3px; }
 .ah-deal a:focus-visible, .ah-skip:focus-visible, .ah-objects button:focus-visible { outline: 2px solid #e2a24a; outline-offset: 3px; }
 
-.ah-bottomline { position: absolute; z-index: 3; left: var(--ah-gutter); bottom: 96px; margin: 0; pointer-events: none; font-family: var(--casino-serif, Georgia, serif); font-size: 18px; font-style: italic; line-height: 1.3; color: #d2c0b0; }
-.ah-bottomline span { color: #a8988f; font-size: 16px; }
 .ah-skip { position: absolute; z-index: 5; left: var(--ah-gutter); bottom: 34px; min-height: 44px; display: inline-flex; align-items: center; gap: 14px; padding: 0 18px; color: #f5ecdc; background: #0f1218a6; backdrop-filter: blur(10px); border: 1px solid #e2a24a70; border-radius: 2px; font-size: 13px; text-decoration: none; transition: background-color .2s, color .2s; }
 .ah-skip:hover { background: #e2a24a; color: #141821; }
 
@@ -77,7 +89,7 @@
 @media (max-height: 720px) and (min-width: 701px) {
   .ah-copy { top: calc(50% + 12px); } .ah-copy h1, .ah-copy h2 { font-size: clamp(36px, min(4.4vw, 9svh), 64px); }
   .ah-eyebrow { margin-bottom: 12px !important; } .ah-description { margin-top: 12px; font-size: 14px; line-height: 1.45; }
-  .ah-bottomline { display: none; } .ah-skip, .ah-objects { bottom: 14px; }
+  .ah-skip, .ah-objects { bottom: 14px; }
   .ah-objects { max-height: calc(100% - 64px - 14px - 8px); }
   .ah-deal { margin-top: 12px; } .ah-deal a { min-height: 40px; padding-block: 4px; font-size: 14px; }
   .ah-status.is-shown { max-height: 48px; font-size: 16px; } .ah-panel-label { display: none; }
@@ -100,7 +112,6 @@
   .ah-atmosphere { background: linear-gradient(180deg, #0b0e14f2 0, #0b0e14cc 34%, #0b0e1400 56%, #0b0e1400 82%, #0b0e14b3 100%); box-shadow: inset 0 0 85px #0a0d1444; }
   .ah-atmosphere::after { background: linear-gradient(180deg, #0b0e14f7 0, #0b0e14e6 30%, #0b0e1400 50%); }
   .ah-deal { margin-top: 12px; max-width: none; } .ah-deal a { min-height: 44px; padding-block: 4px; font-size: 14px; }
-  .ah-bottomline { display: none; }
   .ah-skip { left: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); padding: 0 12px; gap: 8px; font-size: 13px; white-space: nowrap; }
   .ah-objects { left: 12px; right: 12px; width: auto; bottom: calc(12px + env(safe-area-inset-bottom)); max-height: calc(100% - 56px - 24px); align-items: flex-end; }
   .ah-paper { background: repeating-linear-gradient(0deg, #ede4d112 0 1px, #0000 1px 34px), var(--lp-night); background-position: 0 100%, 0 0; }
@@ -118,4 +129,7 @@
   .ah-description { font-size: 13px; margin-top: 8px; } .ah-eyebrow { margin-bottom: 8px !important; }
   .ah-deal a { min-height: 40px; font-size: 13px; }
 }
-@media (prefers-reduced-motion: reduce) { .ah-canvas, .ah-still { transition: none; } .ah-copy { will-change: auto; } }
+@media (prefers-reduced-motion: reduce) {
+  .ah-canvas, .ah-still { transition: none; } .ah-copy { will-change: auto; }
+  .ah-opening .ah-eyebrow, .ah-opening .ah-line, .ah-opening h1 em, .ah-opening .ah-description, .ah-skip, .ah-objects { animation: none !important; }
+}

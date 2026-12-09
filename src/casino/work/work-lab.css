@@ -195,3 +195,15 @@
 .casino-page .wl-chart svg > * { transition: opacity .35s ease-out; }
 .casino-page .wl-chart.is-redealing svg > * { opacity: 0; transition: none; }
 @media (prefers-reduced-motion: reduce) { .casino-page .wl-log ol { scroll-behavior: auto; } }
+/*
+ * Reading spotlight: point at a block in a project story (or tab into it) and it stays lit while the
+ * rest of the story steps back. With nothing pointed at, everything is at full strength. The title never dims.
+ * The short delay on the way back up stops a flicker when the pointer crosses the gap between two rows.
+ */
+@media (hover: hover) and (pointer: fine) {
+  .casino-page .cp-work-story :is(.cp-story-heading > p, .cp-story-heading > .ev, .wl-beats li, .cp-story-facts, .cp-study-note) { transition: opacity .4s ease .18s, filter .4s ease .18s; }
+  .casino-page .cp-work-story:has(:is(.cp-story-heading > p, .cp-story-heading > .ev, .wl-beats li, .cp-story-facts, .cp-study-note):is(:hover, :focus-within))
+    :is(.cp-story-heading > p, .cp-story-heading > .ev, .wl-beats li, .cp-story-facts, .cp-study-note):not(:hover, :focus-within) { opacity: .3; filter: saturate(.55); transition-delay: 0s; }
+  .casino-page .cp-work-story :is(.cp-story-heading > p, .cp-story-heading > .ev, .wl-beats li, .cp-story-facts, .cp-study-note):is(:hover, :focus-within) { transition-delay: 0s; }
+}
+@media (prefers-reduced-motion: reduce) { .casino-page .cp-work-story :is(.cp-story-heading > p, .cp-story-heading > .ev, .wl-beats li, .cp-story-facts, .cp-study-note) { transition: none; } }

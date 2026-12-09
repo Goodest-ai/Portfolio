@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useRef, type MutableRefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { createStudyTextures, pageSize } from './textures';
 import { ContactShadow, Desk, DeskProps, Knight, LampModel, Room } from './StudySet';
 import Notebook from './Notebook';
+import StudyLens from './StudyLens';
+import { cardGeometry } from './shapes';
 
 type ObjectName = 'lamp' | 'card' | 'knight';
 type Props = {
@@ -25,6 +27,8 @@ const BOOK = { x: .55, y: .787, z: .2, scale: 1.15 };
 const PAGE_TOP = BOOK.y + .08 * BOOK.scale;
 const LAMP_HEAD = vector(.1, 3.05, -.42);
 const LAMP_AIM = vector(1, .9, .16);
+/* Where the lens focuses: the middle of the open notebook. */
+const FOCUS = vector(1.45, .85, .25);
 
 /**
  * The shot list. Each key is a framing: where the camera is, what it looks at, the lens,
@@ -93,7 +97,11 @@ function shotAt(shots: Shot[], p: number) {
 export default function StudyStage({ progress, pointer, lamp, flip, knight, compact, onObject, onProject, onReady, onFailure }: Props) {
   const { camera, gl, invalidate, scene, size, setDpr } = useThree();
   const textures = useMemo(() => createStudyTextures(() => invalidate()), [invalidate]);
+  const cards = useMemo(() => ({ card: cardGeometry(), deck: cardGeometry(.74, 1.04, .08, .05) }), []);
+  useEffect(() => () => { cards.card.dispose(); cards.deck.dispose(); }, [cards]);
   const levels = useRef({ lamp: 1 });
+  /* Ambient occlusion and depth of field are the expensive part of the lens; a struggling device drops them. */
+  const [rich, setRich] = useState(true);
   const state = useRef({ flip: 0, knight: 0, x: 0, y: 0, slow: 0, ambient: true });
   const piece = useRef<THREE.Group>(null);
   const drawer = useRef<THREE.Group>(null);
@@ -160,7 +168,7 @@ export default function StudyStage({ progress, pointer, lamp, flip, knight, comp
 
     /* If the device is struggling, keep the look and drop the extras. */
     s.slow = s.slow * .97 + Math.min(delta, .2) * .03;
-    if (s.ambient && s.slow > .07 && time > 4) { s.ambient = false; setDpr(1); }
+    if (s.ambient && s.slow > .07 && time > 4) { s.ambient = false; setDpr(1); setRich(false); }
 
     const p = progress.current;
     const shots = compact ? tallShots : wideShots;
@@ -275,26 +283,26 @@ export default function StudyStage({ progress, pointer, lamp, flip, knight, comp
       <Notebook textures={textures} progress={progress} levels={levels} />
     </group>
 
-    {/* The deck everything is dealt from. */}
-    <mesh position={[3.72, .835, 1.72]} rotation={[0, .1, 0]} castShadow><boxGeometry args={[.74, .08, 1.04]} /><meshStandardMaterial color="#cfc3a9" roughness={.85} /></mesh>
+    {/* The deck everything is dealt from: the same rounded card, eighty thick, back up. */}
+    <mesh geometry={cards.deck} position={[3.72, .835, 1.72]} rotation={[0, .1, 0]} castShadow receiveShadow>
+      <meshStandardMaterial attach="material-0" color="#e4d9c2" roughness={.8} />
+      <meshPhysicalMaterial attach="material-1" map={textures.back} roughness={.42} clearcoat={.4} clearcoatRoughness={.3} />
+      <meshStandardMaterial attach="material-2" color="#d6cab2" roughness={.8} />
+    </mesh>
 
     {textures.projectCards.map((front, index) => <group key={index} ref={node => { dealt.current[index] = node; }} {...hotspot} onClick={event => { event.stopPropagation(); onProject(index); }}>
-      <mesh ref={node => { dealtFace.current[index] = node; }} castShadow>
-        <boxGeometry args={[.74, .007, 1.04]} />
-        {[0, 1].map(i => <meshStandardMaterial key={i} attach={`material-${i}`} color="#d6cab2" roughness={.8} />)}
-        <meshStandardMaterial attach="material-2" map={textures.back} roughness={.55} />
-        <meshStandardMaterial attach="material-3" map={front} roughness={.55} />
-        {[4, 5].map(i => <meshStandardMaterial key={i} attach={`material-${i}`} color="#d6cab2" roughness={.8} />)}
+      <mesh geometry={cards.card} ref={node => { dealtFace.current[index] = node; }} castShadow>
+        <meshStandardMaterial attach="material-0" color="#d6cab2" roughness={.8} />
+        <meshPhysicalMaterial attach="material-1" map={textures.back} roughness={.42} clearcoat={.4} clearcoatRoughness={.3} />
+        <meshPhysicalMaterial attach="material-2" map={front} roughness={.42} clearcoat={.4} clearcoatRoughness={.3} />
       </mesh>
     </group>)}
 
     <group ref={nine} position={[1.9, .797, 1.97]} rotation={[0, .4, 0]} {...hotspot} onClick={activate('card')}>
-      <mesh ref={nineFace} castShadow>
-        <boxGeometry args={[.74, .007, 1.04]} />
-        {[0, 1].map(i => <meshStandardMaterial key={i} attach={`material-${i}`} color="#d6cab2" roughness={.8} />)}
-        <meshStandardMaterial attach="material-2" map={textures.back} roughness={.55} />
-        <meshStandardMaterial attach="material-3" map={textures.nine} roughness={.55} />
-        {[4, 5].map(i => <meshStandardMaterial key={i} attach={`material-${i}`} color="#d6cab2" roughness={.8} />)}
+      <mesh geometry={cards.card} ref={nineFace} castShadow>
+        <meshStandardMaterial attach="material-0" color="#d6cab2" roughness={.8} />
+        <meshPhysicalMaterial attach="material-1" map={textures.back} roughness={.42} clearcoat={.4} clearcoatRoughness={.3} />
+        <meshPhysicalMaterial attach="material-2" map={textures.nine} roughness={.42} clearcoat={.4} clearcoatRoughness={.3} />
       </mesh>
     </group>
 
@@ -324,5 +332,6 @@ export default function StudyStage({ progress, pointer, lamp, flip, knight, comp
     {[0, 1].map(index => <sprite key={index} ref={node => { steam.current[index] = node; }} raycast={() => null}>
       <spriteMaterial map={textures.glow} color="#e8dccb" transparent opacity={0} depthWrite={false} />
     </sprite>)}
+    <StudyLens progress={progress} focus={FOCUS} dive={DIVE} full={rich && !compact} />
   </>;
 }

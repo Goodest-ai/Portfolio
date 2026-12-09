@@ -160,8 +160,6 @@ export default function AfterHoursStudy({ onOpenMap, onPaper }: { onOpenMap: () 
       if (onPage !== wasOnPage) { wasOnPage = onPage; onPaper?.(onPage); }
       const uiHidden = p > .9;
       chrome.current.forEach(item => { if (item) { item.style.opacity = String(1 - step(p, .84, .9)); item.style.visibility = uiHidden ? 'hidden' : 'visible'; } });
-      const openingLine = chrome.current[0];
-      if (openingLine) { openingLine.style.opacity = String(1 - step(p, .04, .12)); openingLine.style.visibility = p > .12 ? 'hidden' : 'visible'; }
     };
     const measure = () => {
       const rect = element.getBoundingClientRect();
@@ -213,7 +211,7 @@ export default function AfterHoursStudy({ onOpenMap, onPaper }: { onOpenMap: () 
       <div className="ah-atmosphere" aria-hidden="true" />
       <div className="ah-copy ah-opening" ref={node => { captions.current[0] = node; }}>
         <p className="ah-eyebrow"><span className="ah-live-dot" /> Piyush Kariwal <span className="ah-eyebrow-divider">/</span> After hours</p>
-        <h1>A few calculated<br />decisions.<br /><em>Several<br className="ah-desktop-break" /> questionable ones.</em></h1>
+        <h1><span className="ah-line">A few calculated<br />decisions.</span><br /><em>Several<br className="ah-desktop-break" /> questionable ones.</em></h1>
         <p className="ah-description">IIT Bombay. Quantitative research, software, and strong opinions about game night.</p>
       </div>
       {!reducedMotion && <>
@@ -226,7 +224,6 @@ export default function AfterHoursStudy({ onOpenMap, onPaper }: { onOpenMap: () 
         </div>
       </>}
       <div className="ah-paper" ref={paper} aria-hidden="true" />
-      <p className="ah-bottomline" ref={node => { chrome.current[0] = node; }}>A look inside my head.<br /><span>Mind the loose pieces.</span></p>
       <a className="ah-skip" href="#research" ref={node => { chrome.current[1] = node; }}>Skip to the work <span aria-hidden="true">↓</span></a>
       <div className="ah-objects" ref={node => { chrome.current[2] = node; }} onKeyDown={event => { if (event.key === 'Escape' && toolsOpen) { event.stopPropagation(); setToolsOpen(false); } }}>
         {toolsOpen && <div className="ah-object-panel" id="ah-object-controls">
